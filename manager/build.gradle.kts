@@ -13,7 +13,7 @@ extra["androidCompileNdkVersion"] = libs.versions.ndk.get()
 extra["androidSourceCompatibility"] = JavaVersion.VERSION_21
 extra["androidTargetCompatibility"] = JavaVersion.VERSION_21
 extra["managerVersionCode"] = getVersionCode()
-extra["managerVersionName"] = "4.0.0"
+extra["managerVersionName"] = getVersionName()
 
 fun getGitCommitCount(): Int {
     val process = Runtime.getRuntime().exec(arrayOf("git", "rev-list", "--count", "HEAD"))
@@ -24,4 +24,10 @@ fun getVersionCode(): Int {
     // Shared by the kernel and ksud as well: 40000 + commit count.
     val commitCount = getGitCommitCount()
     return 40000 + commitCount
+}
+
+fun getVersionName(): String {
+    // 42xxx -> 4.2.0, 43xxx -> 4.3.0.
+    val versionCode = getVersionCode()
+    return "${versionCode / 10000}.${versionCode / 1000 % 10}.0"
 }
