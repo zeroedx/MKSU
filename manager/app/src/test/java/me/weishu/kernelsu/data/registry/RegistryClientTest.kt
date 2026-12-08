@@ -648,7 +648,7 @@ class RegistryClientTest {
     }
 
     @Test
-    fun cachedCatalogIsServedFromDiskWithoutNetwork() {
+    fun cachedCatalogIsServedFromDiskWithoutNetwork() = runBlocking<Unit> {
         val cache = MemoryCache()
         val online = FakeFetcher()
         online.set(indexUrl, index(b1))

@@ -6,6 +6,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -89,6 +90,7 @@ import me.weishu.kernelsu.ui.util.shouldShowSplitPane
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Slider
@@ -374,13 +376,13 @@ fun ColorPaletteScreenMiuix(
                                         tint = colorScheme.onBackground
                                     )
                                 },
-                                summary = stringResource(id = R.string.settings_enable_predictive_back_summary),
                                 checked = uiState.enablePredictiveBack,
                                 onCheckedChange = {
                                     actions.onSetEnablePredictiveBack(it)
                                 }
                             )
-                            OverlayDropdownPreference(
+                            GlassDropdownPreference(
+                                backdrop = LocalPageBackdrop.current,
                                 title = stringResource(id = R.string.settings_predictive_back_animation),
                                 summary = stringResource(id = R.string.settings_predictive_back_animation_summary),
                                 items = predictiveBackAnimationItems,

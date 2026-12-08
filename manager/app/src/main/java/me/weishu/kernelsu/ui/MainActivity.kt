@@ -438,7 +438,6 @@ fun MainScreen(
         superUserViewModel = superUserViewModel,
         enabled = badgeEnabled,
     )
-    val uiMode = LocalUiMode.current
     val surfaceColor = when (uiMode) {
         UiMode.Material -> MaterialTheme.colorScheme.surface // Blur is not used in Material, this is just a placeholder
         UiMode.Miuix -> MiuixTheme.colorScheme.surface

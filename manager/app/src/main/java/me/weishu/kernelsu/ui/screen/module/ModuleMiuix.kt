@@ -515,6 +515,8 @@ fun ModulePagerMiuix(
                             .nestedScroll(scrollBehavior.nestedScrollConnection),
                         modules = modules,
                         updateInfoMap = uiState.updateInfo,
+                        showMoreModuleInfo = uiState.showMoreModuleInfo,
+                        moduleIcons = uiState.moduleIcons,
                         actions = actions,
                         onModuleAddShortcut = { module, type ->
                             onModuleAddShortcut(module, type)
@@ -539,6 +541,8 @@ fun ModulePagerMiuix(
                     modifier = Modifier.fillMaxSize(),
                     modules = uiState.searchResults,
                     updateInfoMap = uiState.updateInfo,
+                    showMoreModuleInfo = uiState.showMoreModuleInfo,
+                    moduleIcons = uiState.moduleIcons,
                     actions = actions,
                     onModuleAddShortcut = ::onModuleAddShortcut,
                     contentPadding = searchPadding.withContentPadding(extraTop = 6.dp),

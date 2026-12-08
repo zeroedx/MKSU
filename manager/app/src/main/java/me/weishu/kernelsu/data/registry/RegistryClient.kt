@@ -86,11 +86,8 @@ class RegistryClient(
      * Last good catalog from memory or the on-disk cache only. Never touches the network, so
      * screens can look up registry metadata (e.g. icons) while rendering a list.
      */
-    fun cachedCatalog(): RegistryCatalog? = synchronized(lock) {
-        current ?: readCachedCatalog()?.also { current = it }
-    }
+    fun cachedCatalog(): RegistryCatalog? = current ?: readCachedCatalog()?.also { current = it }
 
-    private fun fetchCatalog(): RegistryCatalog {
     private suspend fun fetchCatalog(): RegistryCatalog {
         var lastError: Exception? = null
         repeat(2) {
