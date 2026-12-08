@@ -302,7 +302,8 @@ private fun StatusCard(
                                         Text(
                                             text = stringResource(
                                                 R.string.home_working_version,
-                                                "${state.ksuVersion}-${state.kernelUAPIVersion}"
+                                                if (state.lkmMode == true) state.ksuVersion.toString()
+                                                else "${state.ksuVersion}-${state.kernelUAPIVersion}"
                                             ),
                                             modifier = Modifier.weight(1f, fill = false),
                                             fontSize = 15.sp,
