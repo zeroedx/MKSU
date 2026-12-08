@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.KsuIsValid
+import me.weishu.kernelsu.ui.component.bottombar.LocalRailCenterObstructionStart
 import me.weishu.kernelsu.ui.component.bottombar.LocalRailTitleAlpha
 import me.weishu.kernelsu.ui.component.bottombar.miuixPageHorizontalInsets
 import me.weishu.kernelsu.ui.component.bottombar.miuixPageTopBarInsets
@@ -79,6 +80,7 @@ fun SettingPagerMiuix(
             GlassTopAppBar(
                 expandable = !shouldShowSplitPane(),
                 titleAlpha = LocalRailTitleAlpha.current,
+                centerObstructionStart = LocalRailCenterObstructionStart.current(),
                 contentModifier = Modifier.miuixPageTopBarInsets(),
                 defaultWindowInsetsPadding = false,
                 backdrop = backdrop,
