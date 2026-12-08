@@ -233,11 +233,6 @@ private fun StatusCard(
                         append(" [${stringResource(id = R.string.jailbreak_mode)}]")
                     }
                 }
-                val workingMode = when (state.lkmMode) {
-                    null -> null
-                    true -> "LKM"
-                    else -> "GKI"
-                }
                 val workingText = "${stringResource(id = R.string.home_working)}$workingState"
 
                 // Same gate as the About screen; the animation also stops while the page is off
@@ -286,20 +281,6 @@ private fun StatusCard(
                                     effectBackground = true,
                                     content = {},
                                 )
-                            }
-                            if (workingMode != null) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(16.dp, 10.dp),
-                                    contentAlignment = Alignment.BottomStart,
-                                ) {
-                                    Text(
-                                        text = workingMode,
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.Medium,
-                                    )
-                                }
                             }
                             Box(
                                 modifier = Modifier
