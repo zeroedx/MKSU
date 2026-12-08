@@ -457,7 +457,7 @@ private fun ModuleList(
     moduleIcons: Map<String, String>,
     actions: ModuleActions,
     onModuleAddShortcut: (Module, ShortcutType) -> Unit,
-    closeSearch: () -> Unit? = {},
+    closeSearch: () -> Unit = {},
 ) {
     val loadingDialog = rememberLoadingDialog()
     LazyColumn(
@@ -503,7 +503,7 @@ private fun ModuleList(
                     }
                 },
                 onExecuteAction = { actions.onExecuteModuleAction(module) },
-                closeSearch = { closeSearch() }
+                closeSearch = closeSearch
             )
         }
     }
@@ -610,8 +610,7 @@ private fun ModuleShortcutSheet(
                 }
             }
             OutlinedTextField(
-                value = shortcutState.name,
-                onValueChange = shortcutState::updateName,
+                state = shortcutState.nameField,
                 label = { Text(stringResource(id = R.string.module_shortcut_name_label)) },
                 modifier = Modifier
                     .fillMaxWidth()
