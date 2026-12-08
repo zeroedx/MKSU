@@ -29,6 +29,10 @@ data class HomeUiState(
     val showGkiWarning: Boolean
         get() = ksuVersion != null && lkmMode == false
 
+    /** Build number of the LKM bundled with this APK: both are produced by the same build. */
+    val bundledLkmVersionCode: Long?
+        get() = currentManagerVersionCode.takeIf { it > 0 }
+
     val showLkmUpdate: Boolean
         get() = isManager &&
                 lkmMode == true &&

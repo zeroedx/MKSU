@@ -6,6 +6,8 @@
     <string name="home_working">工作中</string>
     <string name="home_working_version">版本：%s</string>
     <string name="home_lkm_update_available">内嵌 LKM 有可用更新，点击更新</string>
+    <string name="home_lkm_update_newer">内嵌 LKM 可更新：%1$d → %2$d，点击更新</string>
+    <string name="home_lkm_version_mismatch">LKM 版本不一致：当前 %1$d，内嵌 %2$d</string>
     <string name="home_lkm_custom">自定义</string>
     <string name="home_unsupported">不支持</string>
     <string name="home_unsupported_reason">MKSU 现在只支持 GKI 内核，但是你可以为 GKI 设备补丁镜像</string>
