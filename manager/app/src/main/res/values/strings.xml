@@ -14,6 +14,8 @@
     <string name="home_version_info">Version info</string>
     <string name="home_status_info">Status info</string>
     <string name="home_device_model">Device model</string>
+    <string name="home_android_version">Android version</string>
+    <string name="home_os_version">OS version</string>
     <string name="home_kernel">Kernel version</string>
     <string name="home_manager_version">Manager version</string>
     <string name="home_fingerprint">Fingerprint</string>

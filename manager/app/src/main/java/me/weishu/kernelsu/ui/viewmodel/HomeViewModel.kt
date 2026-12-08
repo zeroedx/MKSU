@@ -21,7 +21,9 @@ import me.weishu.kernelsu.getKernelVersion
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.ui.screen.home.HomeUiState
 import me.weishu.kernelsu.ui.screen.home.SystemInfo
+import me.weishu.kernelsu.ui.screen.home.androidVersionLabel
 import me.weishu.kernelsu.ui.screen.home.getManagerVersion
+import me.weishu.kernelsu.ui.screen.home.osVersionLabel
 import me.weishu.kernelsu.ui.util.getSELinuxStatusRaw
 import me.weishu.kernelsu.ui.util.resolveDeviceName
 import me.weishu.kernelsu.ui.util.rootAvailable
@@ -90,6 +92,8 @@ class HomeViewModel(
                 kernelVersion = Os.uname().release,
                 managerVersion = "${managerVersion.versionName} (${managerVersion.versionCode})",
                 deviceModel = resolveDeviceName(),
+                androidVersion = androidVersionLabel(),
+                osVersion = osVersionLabel(),
                 fingerprint = Build.FINGERPRINT,
                 selinuxStatus = if (probeShell) getSELinuxStatusRaw() else "",
                 seccompStatus = runCatching {

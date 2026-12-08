@@ -19,11 +19,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.DeveloperBoard
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Smartphone
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material.icons.rounded.Block
@@ -410,6 +412,20 @@ private fun InfoCard(
             }
             item {
                 InfoCardItem(
+                    icon = Icons.Filled.Android,
+                    label = stringResource(R.string.home_android_version),
+                    content = systemInfo.androidVersion,
+                )
+            }
+            item {
+                InfoCardItem(
+                    icon = Icons.Filled.SystemUpdate,
+                    label = stringResource(R.string.home_os_version),
+                    content = systemInfo.osVersion,
+                )
+            }
+            item {
+                InfoCardItem(
                     icon = Icons.Filled.DeveloperBoard,
                     label = stringResource(R.string.home_kernel),
                     content = systemInfo.kernelVersion,
@@ -492,6 +508,8 @@ private val previewSystemInfo = SystemInfo(
     kernelVersion = "6.1.0-android14-0-g123456789000-ab12345678",
     managerVersion = "3.0.0 (30000)",
     deviceModel = "Google Pixel 6 Pro",
+    androidVersion = "17 (API 37)",
+    osVersion = "OS4.0.6.0.XPCCNXM",
     fingerprint = "google/raven/raven:14/AP1A.240305.019:user/release-keys",
     selinuxStatus = "Enforcing",
     seccompStatus = 2

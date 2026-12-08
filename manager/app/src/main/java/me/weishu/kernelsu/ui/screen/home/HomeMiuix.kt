@@ -78,12 +78,14 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.BookCourseSchedule
+import top.yukonga.miuix.kmp.icon.symbol.Device
 import top.yukonga.miuix.kmp.icon.symbol.Favorites
 import top.yukonga.miuix.kmp.icon.symbol.Filter
 import top.yukonga.miuix.kmp.icon.symbol.FingerprintFacePassword
 import top.yukonga.miuix.kmp.icon.symbol.PhoneBackupRestore
 import top.yukonga.miuix.kmp.icon.symbol.Processor
 import top.yukonga.miuix.kmp.icon.symbol.Security2
+import top.yukonga.miuix.kmp.icon.symbol.SystemUpdate
 import top.yukonga.miuix.kmp.icon.symbol.Tags
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.preference.ArrowPreference
@@ -521,6 +523,16 @@ private fun InfoCard(
                     icon = MiuixIcons.Symbol.PhoneBackupRestore.toImageVector(weight = SymbolWeights.Medium),
                     title = stringResource(R.string.home_device_model),
                     content = systemInfo.deviceModel,
+                )
+                InfoText(
+                    icon = MiuixIcons.Symbol.Device.toImageVector(weight = SymbolWeights.Medium),
+                    title = stringResource(R.string.home_android_version),
+                    content = systemInfo.androidVersion,
+                )
+                InfoText(
+                    icon = MiuixIcons.Symbol.SystemUpdate.toImageVector(weight = SymbolWeights.Medium),
+                    title = stringResource(R.string.home_os_version),
+                    content = systemInfo.osVersion,
                     bottomPadding = if (simpleMode) 0.dp else 24.dp,
                 )
                 if (!simpleMode) {
@@ -590,6 +602,8 @@ private val previewSystemInfo = SystemInfo(
     kernelVersion = "6.12.23-android16-5-g123456789000-abogki123456789-4k",
     managerVersion = "3.0.0 (30000)",
     deviceModel = "Xiaomi 17 Pro Max",
+    androidVersion = "17 (API 37)",
+    osVersion = "OS4.0.6.0.XPCCNXM",
     fingerprint = "Xiaomi/popsicle/popsicle:16/BQ2A.250705.001-BP2A.250605.031.A3/OS3.0.313.0.WPBCNXM:user/release-keys",
     selinuxStatus = "Enforcing",
     seccompStatus = 2
