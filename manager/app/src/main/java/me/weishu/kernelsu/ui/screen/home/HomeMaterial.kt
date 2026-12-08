@@ -19,13 +19,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.DeveloperBoard
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Smartphone
-import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material.icons.filled.VolunteerActivism
 import androidx.compose.material.icons.rounded.Block
@@ -60,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import me.weishu.kernelsu.KernelVersion
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.ui.component.AndroidHeadIcon
 import me.weishu.kernelsu.ui.component.WarningLevel
 import me.weishu.kernelsu.ui.component.material.ExpressiveScaffold
 import me.weishu.kernelsu.ui.component.material.SegmentedColumn
@@ -68,6 +67,9 @@ import me.weishu.kernelsu.ui.component.material.TonalCard
 import me.weishu.kernelsu.ui.component.material.expressiveTopAppBarColors
 import me.weishu.kernelsu.ui.component.rebootlistpopup.RebootListPopup
 import me.weishu.kernelsu.ui.component.statustag.StatusTag
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.symbol.SuperXiaoai
+import top.yukonga.miuix.kmp.symbol.toImageVector
 
 @Composable
 fun HomePagerMaterial(
@@ -412,14 +414,14 @@ private fun InfoCard(
             }
             item {
                 InfoCardItem(
-                    icon = Icons.Filled.Android,
+                    icon = AndroidHeadIcon,
                     label = stringResource(R.string.home_android_version),
                     content = systemInfo.androidVersion,
                 )
             }
             item {
                 InfoCardItem(
-                    icon = Icons.Filled.SystemUpdate,
+                    icon = MiuixIcons.Symbol.SuperXiaoai.toImageVector(),
                     label = stringResource(R.string.home_os_version),
                     content = systemInfo.osVersion,
                 )

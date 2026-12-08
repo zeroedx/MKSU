@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.currentStateAsState
 import me.weishu.kernelsu.KernelVersion
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
+import me.weishu.kernelsu.ui.component.AndroidHeadIcon
 import me.weishu.kernelsu.ui.component.WarningLevel
 import me.weishu.kernelsu.ui.component.bottombar.LocalRailCenterObstructionStart
 import me.weishu.kernelsu.ui.component.bottombar.LocalRailTitleAlpha
@@ -78,14 +79,13 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.BookCourseSchedule
-import top.yukonga.miuix.kmp.icon.symbol.Device
 import top.yukonga.miuix.kmp.icon.symbol.Favorites
 import top.yukonga.miuix.kmp.icon.symbol.Filter
 import top.yukonga.miuix.kmp.icon.symbol.FingerprintFacePassword
 import top.yukonga.miuix.kmp.icon.symbol.PhoneBackupRestore
 import top.yukonga.miuix.kmp.icon.symbol.Processor
 import top.yukonga.miuix.kmp.icon.symbol.Security2
-import top.yukonga.miuix.kmp.icon.symbol.SystemUpdate
+import top.yukonga.miuix.kmp.icon.symbol.SuperXiaoai
 import top.yukonga.miuix.kmp.icon.symbol.Tags
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.preference.ArrowPreference
@@ -455,7 +455,8 @@ private fun InfoCard(
         icon: ImageVector,
         title: String,
         content: String,
-        bottomPadding: Dp = 24.dp
+        bottomPadding: Dp = 24.dp,
+        iconPaddingEnd: Dp = 12.dp,
     ) {
         Row(
             modifier = Modifier
@@ -467,7 +468,7 @@ private fun InfoCard(
                 imageVector = icon,
                 contentDescription = title,
                 modifier = Modifier
-                    .padding(end = 12.dp)
+                    .padding(end = iconPaddingEnd)
                     .size(24.dp),
                 tint = colorScheme.onSurface,
             )
@@ -525,15 +526,17 @@ private fun InfoCard(
                     content = systemInfo.deviceModel,
                 )
                 InfoText(
-                    icon = MiuixIcons.Symbol.Device.toImageVector(weight = SymbolWeights.Medium),
+                    icon = AndroidHeadIcon,
                     title = stringResource(R.string.home_android_version),
                     content = systemInfo.androidVersion,
+                    iconPaddingEnd = 8.dp,
                 )
                 InfoText(
-                    icon = MiuixIcons.Symbol.SystemUpdate.toImageVector(weight = SymbolWeights.Medium),
+                    icon = MiuixIcons.Symbol.SuperXiaoai.toImageVector(),
                     title = stringResource(R.string.home_os_version),
                     content = systemInfo.osVersion,
                     bottomPadding = if (simpleMode) 0.dp else 24.dp,
+                    iconPaddingEnd = 8.dp,
                 )
                 if (!simpleMode) {
                     InfoText(
