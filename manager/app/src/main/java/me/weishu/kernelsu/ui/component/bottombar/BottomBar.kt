@@ -25,7 +25,7 @@ import top.yukonga.miuix.kmp.utils.springAnimateToPage
 class MainPagerState(
     val pagerState: PagerState,
     private val coroutineScope: CoroutineScope,
-    private val animatePageChanges: Boolean,
+    private val animatePageChanges: () -> Boolean,
 ) {
     var selectedPage by mutableIntStateOf(pagerState.currentPage)
         private set
@@ -49,7 +49,7 @@ class MainPagerState(
                 // A finger still on the pager owns the scroll mutation at UserInput priority;
                 // cancel it so a bottom bar tap always wins. Same fix as BakaSU MainScreen.
                 pagerState.scroll(MutatePriority.PreventUserInput) { }
-                if (animatePageChanges) {
+                if (animatePageChanges()) {
                     pagerState.springAnimateToPage(targetIndex)
                 } else {
                     pagerState.scrollToPage(targetIndex)
@@ -76,10 +76,11 @@ class MainPagerState(
 fun rememberMainPagerState(
     pagerState: PagerState,
     coroutineScope: CoroutineScope = rememberCoroutineScope(),
-    animatePageChanges: Boolean = true,
+    animatePageChanges: () -> Boolean = { true },
 ): MainPagerState {
-    return remember(pagerState, coroutineScope, animatePageChanges) {
-        MainPagerState(pagerState, coroutineScope, animatePageChanges)
+    val latest = androidx.compose.runtime.rememberUpdatedState(animatePageChanges)
+    return remember(pagerState, coroutineScope) {
+        MainPagerState(pagerState, coroutineScope) { latest.value() }
     }
 }
 
@@ -123,16 +124,5 @@ fun BottomBar(
     when (LocalUiMode.current) {
         UiMode.Miuix -> BottomBarMiuix(blurBackdrop, backdrop, navigationBadge, modifier)
         UiMode.Material -> BottomBarMaterial(navigationBadge)
-    }
-}
-
-@Composable
-fun SideRail(
-    navigationBadge: NavigationBadgeState,
-    modifier: Modifier = Modifier,
-) {
-    when (LocalUiMode.current) {
-        UiMode.Miuix -> NavigationRailMiuix(navigationBadge, modifier)
-        UiMode.Material -> NavigationRailMaterial(navigationBadge, modifier)
     }
 }

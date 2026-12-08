@@ -29,6 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.data.model.Module
 import me.weishu.kernelsu.ui.screen.modulerepo.RepoModuleIcon
+import me.weishu.kernelsu.ui.screen.modulerepo.rememberRepoIconLoader
 import me.weishu.kernelsu.ui.util.AppIconCache
 
 /**
@@ -47,6 +48,7 @@ fun ModuleIcon(
     modifier: Modifier = Modifier,
     size: Dp = 32.dp,
 ) {
+    val iconLoader = rememberRepoIconLoader()
     val bundledIcon = ModuleIconCatalog.bundledIcon(module.id)
     val fallback: (@Composable () -> Unit)? = bundledIcon?.let { res ->
         { BundledIcon(res, modifier, size) }
@@ -56,6 +58,7 @@ fun ModuleIcon(
     when (val companion = rememberCompanionApp(companionPackage)) {
         CompanionApp.Pending -> Unit
         CompanionApp.Absent -> RepoModuleIcon(
+            loader = iconLoader,
             url = repoIconUrl,
             modifier = modifier,
             size = size,
@@ -71,6 +74,7 @@ fun ModuleIcon(
             )
             AppIconState.Loading -> Unit
             AppIconState.Missing -> RepoModuleIcon(
+                loader = iconLoader,
                 url = repoIconUrl,
                 modifier = modifier,
                 size = size,
