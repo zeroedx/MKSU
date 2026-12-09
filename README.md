@@ -10,7 +10,6 @@
 
 - [KernelSU](https://github.com/tiann/KernelSU) — 项目基础。
 - [5ec1cff/KernelSU](https://github.com/5ec1cff/KernelSU) — MKSU 的直接上游。
-- [BakaSU](https://github.com/Baka-SU/BakaSU) — 管理器界面与交互参考。
 
 ## 许可
 
