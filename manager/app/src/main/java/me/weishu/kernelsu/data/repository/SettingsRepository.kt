@@ -1,6 +1,5 @@
 package me.weishu.kernelsu.data.repository
 
-import kotlinx.coroutines.flow.Flow
 import me.weishu.kernelsu.ui.util.FeatureSnapshot
 
 interface SettingsRepository {
@@ -19,8 +18,6 @@ interface SettingsRepository {
     var enableWebDebugging: Boolean
     var moduleSortEnabledFirst: Boolean
     var moduleSortActionFirst: Boolean
-    var showMoreModuleInfo: Boolean
-    var simpleMode: Boolean
     var predictiveBackAnimation: String
 
     /** Name of the [me.weishu.kernelsu.ui.screen.modulerepo.RepoSort] entry. */
@@ -32,12 +29,6 @@ interface SettingsRepository {
     var autoJailbreak: Boolean
     var useSoftReboot: Boolean
     val intentToken: String
-
-    /** Emits the current value and every later change, so screens react without a refresh. */
-    val simpleModeFlow: Flow<Boolean>
-
-    /** Same contract as [simpleModeFlow], for the installed-module card details. */
-    val showMoreModuleInfoFlow: Flow<Boolean>
 
     suspend fun getFeatureSnapshots(features: List<String>): Map<String, FeatureSnapshot>
 

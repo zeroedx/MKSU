@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -32,8 +31,6 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -77,8 +74,6 @@ import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.BookCourseSchedule
-import top.yukonga.miuix.kmp.icon.symbol.Favorites
 import top.yukonga.miuix.kmp.icon.symbol.Filter
 import top.yukonga.miuix.kmp.icon.symbol.FingerprintFacePassword
 import top.yukonga.miuix.kmp.icon.symbol.PhoneBackupRestore
@@ -87,7 +82,6 @@ import top.yukonga.miuix.kmp.icon.symbol.Security2
 import top.yukonga.miuix.kmp.icon.symbol.SuperXiaoai
 import top.yukonga.miuix.kmp.icon.symbol.Tags
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
-import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.symbol.SymbolWeights
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -174,15 +168,8 @@ fun HomePagerMiuix(
                         )
                         InfoCard(
                             systemInfo = state.systemInfo,
-                            simpleMode = state.simpleMode,
                             modifier = Modifier.fillMaxWidth(),
                         )
-                        if (!state.simpleMode) {
-                            SupportLinks(
-                                onOpenUrl = actions.onOpenUrl,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
                         Spacer(
                             Modifier.height(
                                 bottomInnerPadding + if (!Natives.isFullFeatured())
@@ -407,46 +394,8 @@ private fun StatusCard(
 }
 
 @Composable
-private fun SupportLinks(
-    onOpenUrl: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val learnMoreUrl = stringResource(R.string.home_learn_kernelsu_url)
-
-    Card(modifier = modifier) {
-        ArrowPreference(
-            title = stringResource(R.string.home_support_title),
-            summary = stringResource(R.string.home_support_content),
-            startAction = {
-                Icon(
-                    imageVector = MiuixIcons.Symbol.Favorites.toImageVector(weight = SymbolWeights.Medium),
-                    contentDescription = stringResource(R.string.home_support_title),
-                    modifier = Modifier.padding(end = 6.dp),
-                    tint = colorScheme.onBackground,
-                )
-            },
-            onClick = { onOpenUrl("https://patreon.com/weishu") },
-        )
-        ArrowPreference(
-            title = stringResource(R.string.home_learn_kernelsu),
-            summary = stringResource(R.string.home_click_to_learn_kernelsu),
-            startAction = {
-                Icon(
-                    imageVector = MiuixIcons.Symbol.BookCourseSchedule.toImageVector(weight = SymbolWeights.Medium),
-                    contentDescription = stringResource(R.string.home_learn_kernelsu),
-                    modifier = Modifier.padding(end = 6.dp),
-                    tint = colorScheme.onBackground,
-                )
-            },
-            onClick = { onOpenUrl(learnMoreUrl) },
-        )
-    }
-}
-
-@Composable
 private fun InfoCard(
     systemInfo: SystemInfo,
-    simpleMode: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     @Composable
@@ -455,7 +404,6 @@ private fun InfoCard(
         title: String,
         content: String,
         bottomPadding: Dp = 24.dp,
-        iconPaddingEnd: Dp = 12.dp,
     ) {
         Row(
             modifier = Modifier
@@ -467,7 +415,7 @@ private fun InfoCard(
                 imageVector = icon,
                 contentDescription = title,
                 modifier = Modifier
-                    .padding(end = iconPaddingEnd)
+                    .padding(end = 12.dp)
                     .size(24.dp),
                 tint = colorScheme.onSurface,
             )
@@ -528,26 +476,20 @@ private fun InfoCard(
                     icon = AndroidHeadIcon,
                     title = stringResource(R.string.home_android_version),
                     content = systemInfo.androidVersion,
-                    iconPaddingEnd = 8.dp,
                 )
                 InfoText(
                     icon = MiuixIcons.Symbol.SuperXiaoai.toImageVector(),
                     title = stringResource(R.string.home_os_version),
                     content = systemInfo.osVersion,
-                    bottomPadding = if (simpleMode) 0.dp else 24.dp,
-                    iconPaddingEnd = 8.dp,
                 )
-                if (!simpleMode) {
-                    InfoText(
-                        icon = MiuixIcons.Symbol.FingerprintFacePassword.toImageVector(weight = SymbolWeights.Regular),
-                        title = stringResource(R.string.home_fingerprint),
-                        content = systemInfo.fingerprint,
-                        bottomPadding = 0.dp,
-                    )
-                }
+                InfoText(
+                    icon = MiuixIcons.Symbol.FingerprintFacePassword.toImageVector(weight = SymbolWeights.Regular),
+                    title = stringResource(R.string.home_fingerprint),
+                    content = systemInfo.fingerprint,
+                    bottomPadding = 0.dp,
+                )
             }
         }
-        // Status rows stay visible in simple mode and without an installation.
         SmallTitle(text = stringResource(R.string.home_status_info))
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp)) {
@@ -572,14 +514,14 @@ private fun InfoCard(
 private fun StatusCardActivatedPreview() {
     StatusCard(
         state = previewHomeScreenState(ksuVersion = 12345, lkmMode = true),
-        actions = HomeActions({}, {})
+        actions = HomeActions(onInstallClick = {})
     )
 }
 
 @Preview(name = "Not Activated")
 @Composable
 private fun StatusCardNotActivatedPreview() {
-    StatusCard(state = previewHomeScreenState(ksuVersion = null, lkmMode = null), actions = HomeActions({}, {}))
+    StatusCard(state = previewHomeScreenState(ksuVersion = null, lkmMode = null), actions = HomeActions(onInstallClick = {}))
 }
 
 @Preview(name = "Permissive")
@@ -587,7 +529,7 @@ private fun StatusCardNotActivatedPreview() {
 private fun StatusCardPermissivePreview() {
     StatusCard(
         state = previewHomeScreenState(ksuVersion = null, lkmMode = null, selinuxStatus = "Permissive"),
-        actions = HomeActions({}, {})
+        actions = HomeActions(onInstallClick = {})
     )
 }
 
@@ -596,7 +538,7 @@ private fun StatusCardPermissivePreview() {
 private fun StatusCardJailbreakPreview() {
     StatusCard(
         state = previewHomeScreenState(ksuVersion = 12345, lkmMode = true, isLateLoadMode = true),
-        actions = HomeActions({}, {})
+        actions = HomeActions(onInstallClick = {})
     )
 }
 
@@ -611,10 +553,6 @@ private val previewSystemInfo = SystemInfo(
     seccompStatus = 2
 )
 
-private val previewUriHandler = object : UriHandler {
-    override fun openUri(uri: String) {}
-}
-
 @Composable
 private fun HomeScreenPreviewContent(
     ksuVersion: Int?,
@@ -623,32 +561,26 @@ private fun HomeScreenPreviewContent(
     isLateLoadMode: Boolean = false,
     selinuxStatus: String = "Enforcing",
 ) {
-    CompositionLocalProvider(LocalUriHandler provides previewUriHandler) {
-        Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            val actions = HomeActions({}, {})
-            StatusCard(
-                state = previewHomeScreenState(
-                    ksuVersion = ksuVersion,
-                    lkmMode = lkmMode,
-                    isSafeMode = isSafeMode,
-                    isLateLoadMode = isLateLoadMode,
-                    selinuxStatus = selinuxStatus,
-                ),
-                actions = actions
-            )
-            InfoCard(
-                systemInfo = previewSystemInfo.copy(selinuxStatus = selinuxStatus),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            SupportLinks(
-                onOpenUrl = {},
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+    Column(
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        val actions = HomeActions(onInstallClick = {})
+        StatusCard(
+            state = previewHomeScreenState(
+                ksuVersion = ksuVersion,
+                lkmMode = lkmMode,
+                isSafeMode = isSafeMode,
+                isLateLoadMode = isLateLoadMode,
+                selinuxStatus = selinuxStatus,
+            ),
+            actions = actions
+        )
+        InfoCard(
+            systemInfo = previewSystemInfo.copy(selinuxStatus = selinuxStatus),
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -695,7 +627,6 @@ private fun previewHomeScreenState(
     isRootAvailable = ksuVersion != null,
     isSafeMode = isSafeMode,
     isLateLoadMode = isLateLoadMode,
-    simpleMode = false,
     currentManagerVersionCode = 10000,
     systemInfo = previewSystemInfo.copy(selinuxStatus = selinuxStatus),
     kernelUAPIVersion = 1,

@@ -15,7 +15,7 @@
     <string name="home_status_info">状态信息</string>
     <string name="home_device_model">设备型号</string>
     <string name="home_android_version">Android版本</string>
-    <string name="home_os_version">OS版本</string>
+    <string name="home_os_version">系统版本</string>
     <string name="home_kernel">内核版本</string>
     <string name="home_manager_version">管理器版本</string>
     <string name="home_fingerprint">系统指纹</string>
@@ -98,11 +98,6 @@
     <string name="safe_mode_module_disabled">处于安全模式下，禁止安装模块</string>
     <string name="reboot_to_apply">重启生效</string>
     <string name="module_magisk_conflict">因与 Magisk 有冲突，所有模块不可用！</string>
-    <string name="home_learn_kernelsu">了解 MKSU</string>
-    <string name="home_learn_kernelsu_url">https://github.com/zeroedx/MKSU</string>
-    <string name="home_click_to_learn_kernelsu">了解如何安装 MKSU 以及如何开发模块</string>
-    <string name="home_support_title">支持开发</string>
-    <string name="home_support_content">MKSU 将保持免费开源，向开发者捐赠以表示支持</string>
     <string name="home_gki_warning">自 v3.0.0 起 GKI 工作模式将仅用于测试环境，我们不建议用于日常使用，也不再提供镜像文件</string>
     <string name="about_source_code"><![CDATA[在 %1$s 查看源码]]></string>
     <string name="profile_default">默认</string>
@@ -353,8 +348,6 @@
     <string name="home_version_mismatch">管理器版本 (%1$d) 与 MKSU 驱动版本 (%2$d) 不匹配！</string>
     <string name="module_repos_sort_created">创建时间</string>
     <string name="module_id">模块 ID</string>
-    <string name="module_update_json">更新 JSON</string>
-    <string name="module_update_json_copied">已复制更新配置 URL</string>
     <string name="about_upstream"><![CDATA[上游项目：<b><a href="https://github.com/tiann/KernelSU">KernelSU</a></b>]]></string>
     <string name="uapi_mismatch">管理器 uapi 版本 (%1$d) 与 MKSU 驱动 uapi 版本 (%2$d) 不匹配！</string>
     <string name="settings_predictive_back_animation">预测性返回动画样式</string>
@@ -365,8 +358,6 @@
     <string name="settings_predictive_back_classic">经典</string>
     <string name="settings_predictive_back_slide">滑动</string>
     <string name="settings_predictive_back_none">无预测动画</string>
-    <string name="settings_show_more_module_info">显示更多模块信息</string>
-    <string name="settings_simple_mode">简洁模式</string>
     <string name="install_partition_probe_failed">分区探测失败（退出码 %1$d）：%2$s</string>
     <string name="install_partition_probe_empty">未探测到可安装分区（slot 后缀：%1$s）</string>
     <string name="install_partition_unresolved">请选择明确的目标分区后再继续</string>

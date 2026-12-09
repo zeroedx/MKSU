@@ -65,11 +65,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.FixedScale
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -510,7 +508,6 @@ fun ModulePagerMiuix(
                             .nestedScroll(scrollBehavior.nestedScrollConnection),
                         modules = modules,
                         updateInfoMap = uiState.updateInfo,
-                        showMoreModuleInfo = uiState.showMoreModuleInfo,
                         moduleIcons = uiState.moduleIcons,
                         actions = actions,
                         onModuleAddShortcut = { module, type ->
@@ -536,7 +533,6 @@ fun ModulePagerMiuix(
                     modifier = Modifier.fillMaxSize(),
                     modules = uiState.searchResults,
                     updateInfoMap = uiState.updateInfo,
-                    showMoreModuleInfo = uiState.showMoreModuleInfo,
                     moduleIcons = uiState.moduleIcons,
                     actions = actions,
                     onModuleAddShortcut = ::onModuleAddShortcut,
@@ -698,7 +694,6 @@ private fun ModuleList(
     modifier: Modifier = Modifier,
     modules: List<Module>,
     updateInfoMap: Map<String, ModuleUpdateInfo>,
-    showMoreModuleInfo: Boolean,
     moduleIcons: Map<String, String>,
     actions: ModuleActions,
     onModuleAddShortcut: (Module, ShortcutType) -> Unit,
@@ -724,7 +719,6 @@ private fun ModuleList(
                 ModuleItem(
                     module = module,
                     updateUrl = moduleUpdateInfo.downloadUrl,
-                    showMoreModuleInfo = showMoreModuleInfo,
                     repoIconUrl = moduleIcons[module.id],
                     onUninstall = {
                         actions.onRequestUninstallConfirmation(currentModuleState.value)
@@ -772,7 +766,6 @@ private fun ModuleList(
 fun ModuleItem(
     module: Module,
     updateUrl: String,
-    showMoreModuleInfo: Boolean,
     repoIconUrl: String?,
     onUndoUninstall: () -> Unit,
     onUninstall: () -> Unit,
@@ -791,9 +784,6 @@ fun ModuleItem(
     val hasDescription = module.description.isNotBlank()
     val maxLinesLimit = LocalModuleDescriptionMaxLines.current
     var expanded by rememberSaveable(module.id) { mutableStateOf(false) }
-    val updateJsonCopiedMessage = stringResource(R.string.module_update_json_copied)
-    val context = LocalContext.current
-    val haptic = LocalHapticFeedback.current
 
     Card(
         modifier = Modifier
@@ -894,30 +884,6 @@ fun ModuleItem(
                         fontWeight = FontWeight(550),
                         color = colorScheme.onSurfaceVariantSummary,
                         textDecoration = textDecoration
-                    )
-                }
-                if (showMoreModuleInfo && module.updateJson.isNotEmpty()) {
-                    Text(
-                        text = "${stringResource(id = R.string.module_update_json)}: ${module.updateJson}",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight(550),
-                        color = colorScheme.primary,
-                        textDecoration = textDecoration,
-                        maxLines = 5,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.combinedClickable(
-                            onClick = {},
-                            onLongClick = {
-                                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                clipboard.setPrimaryClip(ClipData.newPlainText("Update JSON URL", module.updateJson))
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                Toast.makeText(
-                                    context,
-                                    updateJsonCopiedMessage,
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                        )
                     )
                 }
                 module.preinitWarning()?.let {

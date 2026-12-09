@@ -113,16 +113,6 @@ class ModuleViewModel(
     val isNeedRefresh: Boolean
         get() = refreshVersion != loadedRefreshVersion
 
-    init {
-        // A pure display toggle: follow the preference so turning it off collapses the details
-        // without waiting for the next list refresh.
-        viewModelScope.launch {
-            settingsRepo.showMoreModuleInfoFlow.collect { enabled ->
-                _uiState.update { it.copy(showMoreModuleInfo = enabled) }
-            }
-        }
-    }
-
     fun markNeedRefresh() {
         refreshVersion++
     }
@@ -231,22 +221,14 @@ class ModuleViewModel(
         val state = _uiState.value
         val preferences = state.copy(
             checkModuleUpdate = settingsRepo.checkModuleUpdate,
-            showMoreModuleInfo = settingsRepo.showMoreModuleInfo,
             sortEnabledFirst = settingsRepo.moduleSortEnabledFirst,
             sortActionFirst = settingsRepo.moduleSortActionFirst,
         )
         val sortChanged = preferences.sortEnabledFirst != state.sortEnabledFirst ||
                 preferences.sortActionFirst != state.sortActionFirst
         if (modules == null && !sortChanged) {
-            if (preferences.checkModuleUpdate != state.checkModuleUpdate ||
-                preferences.showMoreModuleInfo != state.showMoreModuleInfo
-            ) {
-                _uiState.update {
-                    it.copy(
-                        checkModuleUpdate = preferences.checkModuleUpdate,
-                        showMoreModuleInfo = preferences.showMoreModuleInfo,
-                    )
-                }
+            if (preferences.checkModuleUpdate != state.checkModuleUpdate) {
+                _uiState.update { it.copy(checkModuleUpdate = preferences.checkModuleUpdate) }
             }
             return@withLock
         }
@@ -277,7 +259,6 @@ class ModuleViewModel(
                 updateInfo = updateInfo,
                 moduleIcons = moduleIcons ?: it.moduleIcons,
                 checkModuleUpdate = preferences.checkModuleUpdate,
-                showMoreModuleInfo = preferences.showMoreModuleInfo,
                 sortEnabledFirst = preferences.sortEnabledFirst,
                 sortActionFirst = preferences.sortActionFirst,
             )

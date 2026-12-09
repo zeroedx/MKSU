@@ -33,8 +33,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuOpen
 import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.Dashboard
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -224,39 +222,6 @@ fun ColorPaletteScreenMiuix(
                             onCheckedChange = {
                                 actions.onSetEnableNavigationBadge(it)
                             }
-                        )
-                    }
-
-                    Card(
-                        modifier = Modifier
-                            .padding(top = 12.dp)
-                            .fillMaxWidth(),
-                    ) {
-                        SwitchPreference(
-                            title = stringResource(id = R.string.settings_show_more_module_info),
-                            startAction = {
-                                Icon(
-                                    Icons.Rounded.Info,
-                                    modifier = Modifier.padding(end = 6.dp),
-                                    contentDescription = stringResource(id = R.string.settings_show_more_module_info),
-                                    tint = colorScheme.onBackground
-                                )
-                            },
-                            checked = uiState.showMoreModuleInfo,
-                            onCheckedChange = actions.onSetShowMoreModuleInfo
-                        )
-                        SwitchPreference(
-                            title = stringResource(id = R.string.settings_simple_mode),
-                            startAction = {
-                                Icon(
-                                    Icons.Rounded.Dashboard,
-                                    modifier = Modifier.padding(end = 6.dp),
-                                    contentDescription = stringResource(id = R.string.settings_simple_mode),
-                                    tint = colorScheme.onBackground
-                                )
-                            },
-                            checked = uiState.simpleMode,
-                            onCheckedChange = actions.onSetSimpleMode
                         )
                     }
 

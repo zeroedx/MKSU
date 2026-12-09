@@ -15,7 +15,7 @@
     <string name="home_status_info">Status info</string>
     <string name="home_device_model">Device model</string>
     <string name="home_android_version">Android version</string>
-    <string name="home_os_version">OS version</string>
+    <string name="home_os_version">System version</string>
     <string name="home_kernel">Kernel version</string>
     <string name="home_manager_version">Manager version</string>
     <string name="home_fingerprint">Fingerprint</string>
@@ -111,11 +111,6 @@
     <string name="safe_mode_module_disabled">Module installation is disabled in safe mode</string>
     <string name="reboot_to_apply">Reboot to take effect</string>
     <string name="module_magisk_conflict">Modules are unavailable due to a conflict with Magisk!</string>
-    <string name="home_learn_kernelsu">Learn MKSU</string>
-    <string name="home_learn_kernelsu_url">https://github.com/zeroedx/MKSU</string>
-    <string name="home_click_to_learn_kernelsu">Learn how to install MKSU and use modules.</string>
-    <string name="home_support_title">Support Us</string>
-    <string name="home_support_content">MKSU is, and always will be, free, and open source. However, you can show us that you care by making a donation.</string>
     <string name="home_gki_warning">Starting from v3.0.0, the GKI work mode will be used only in testing environments. We do not recommend it for daily use, and image files will no longer be provided.</string>
     <string name="about_source_code"><![CDATA[View source code at %1$s]]></string>
     <string name="profile" translatable="false">App Profile</string>
@@ -365,8 +360,6 @@
     <string name="sulog_entry_title_dropped_events">Dropped events</string>
     <string name="module_repos_sort_created">Created time</string>
     <string name="module_id">Module ID</string>
-    <string name="module_update_json">Update JSON</string>
-    <string name="module_update_json_copied">Update JSON URL copied</string>
     <string name="about_upstream"><![CDATA[Upstream project: <b><a href="https://github.com/tiann/KernelSU">KernelSU</a></b>]]></string>
     <string name="uapi_mismatch">Manager uapi version (%1$d) and MKSU driver uapi version (%2$d) mismatch.</string>
     <string name="settings_predictive_back_animation">Predictive back animation style</string>
@@ -377,8 +370,6 @@
     <string name="settings_predictive_back_classic">Classic</string>
     <string name="settings_predictive_back_slide">Slide</string>
     <string name="settings_predictive_back_none">No predictive animation</string>
-    <string name="settings_show_more_module_info">Show more module information</string>
-    <string name="settings_simple_mode">Simple mode</string>
     <string name="install_partition_probe_failed">Partition probe failed (exit code %1$d): %2$s</string>
     <string name="install_partition_probe_empty">No installable partitions reported (slot suffix: %1$s)</string>
     <string name="install_partition_unresolved">Select a target partition before continuing</string>

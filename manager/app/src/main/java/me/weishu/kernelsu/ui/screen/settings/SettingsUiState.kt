@@ -10,8 +10,6 @@ data class SettingsUiState(
     val enableSwipeDismiss: Boolean = true,
     val pagerInterceptionMode: Int = 1,
     val predictiveBackAnimation: String = "default",
-    val showMoreModuleInfo: Boolean = false,
-    val simpleMode: Boolean = false,
     val enableBlur: Boolean = true,
     val enableFloatingBottomBar: Boolean = false,
     val enableFloatingBottomBarBlur: Boolean = false,

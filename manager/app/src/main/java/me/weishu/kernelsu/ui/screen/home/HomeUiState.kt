@@ -19,7 +19,6 @@ data class HomeUiState(
     val isRootAvailable: Boolean,
     val isSafeMode: Boolean,
     val isLateLoadMode: Boolean,
-    val simpleMode: Boolean,
     val currentManagerVersionCode: Long,
     val systemInfo: SystemInfo,
 ) {
@@ -61,6 +60,5 @@ data class HomeUiState(
 @Immutable
 data class HomeActions(
     val onInstallClick: () -> Unit,
-    val onOpenUrl: (String) -> Unit,
     val onJailbreakClick: () -> Unit = {},
 )

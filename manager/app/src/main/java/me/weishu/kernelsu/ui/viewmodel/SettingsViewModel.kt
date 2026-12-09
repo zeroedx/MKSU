@@ -43,8 +43,6 @@ class SettingsViewModel(
             val enableSwipeDismiss = repo.enableSwipeDismiss
             val pagerInterceptionMode = repo.pagerInterceptionMode
             val predictiveBackAnimation = repo.predictiveBackAnimation
-            val showMoreModuleInfo = repo.showMoreModuleInfo
-            val simpleMode = repo.simpleMode
             val enableBlur = repo.enableBlur
             val enableFloatingBottomBar = repo.enableFloatingBottomBar
             val enableFloatingBottomBarBlur = repo.enableFloatingBottomBarBlur
@@ -104,8 +102,6 @@ class SettingsViewModel(
                     enableSwipeDismiss = enableSwipeDismiss,
                     pagerInterceptionMode = pagerInterceptionMode,
                     predictiveBackAnimation = predictiveBackAnimation,
-                    showMoreModuleInfo = showMoreModuleInfo,
-                    simpleMode = simpleMode,
                     enableBlur = enableBlur,
                     enableFloatingBottomBar = enableFloatingBottomBar,
                     enableFloatingBottomBarBlur = enableFloatingBottomBarBlur,
@@ -166,16 +162,6 @@ class SettingsViewModel(
     fun setPredictiveBackAnimation(animation: String) {
         repo.predictiveBackAnimation = animation
         _uiState.update { it.copy(predictiveBackAnimation = animation) }
-    }
-
-    fun setShowMoreModuleInfo(enabled: Boolean) {
-        repo.showMoreModuleInfo = enabled
-        _uiState.update { it.copy(showMoreModuleInfo = enabled) }
-    }
-
-    fun setSimpleMode(enabled: Boolean) {
-        repo.simpleMode = enabled
-        _uiState.update { it.copy(simpleMode = enabled) }
     }
 
     fun setEnableBlur(enabled: Boolean) {

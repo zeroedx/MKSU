@@ -9,13 +9,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.BuildConfig
 import me.weishu.kernelsu.Natives
-import me.weishu.kernelsu.data.repository.SettingsRepository
-import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.getKernelVersion
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.ui.screen.home.HomeUiState
@@ -26,9 +23,7 @@ import me.weishu.kernelsu.ui.util.getSELinuxStatusRaw
 import me.weishu.kernelsu.ui.util.resolveDeviceName
 import me.weishu.kernelsu.ui.util.rootAvailable
 
-class HomeViewModel(
-    private val settingsRepo: SettingsRepository = SettingsRepositoryImpl()
-) : ViewModel() {
+class HomeViewModel : ViewModel() {
 
     // The constructor runs on the main thread; acquiring the root shell and forking a shell for
     // `getenforce` must not happen here. Show a cheap state first and fill in the probes on IO.
@@ -37,24 +32,11 @@ class HomeViewModel(
 
     private var refreshJob: Job? = null
 
-    init {
-        // Simple mode is a pure display toggle: flip it from the preference so returning from
-        // theme settings is instant and no root probe is repeated.
-        viewModelScope.launch {
-            settingsRepo.simpleModeFlow.collect { enabled ->
-                _uiState.update { it.copy(simpleMode = enabled) }
-            }
-        }
-    }
-
     fun refresh() {
         // Activation and resume can both fire on the same return; keep one refresh in flight.
         if (refreshJob?.isActive == true) return
         refreshJob = viewModelScope.launch {
-            val baseState = withContext(Dispatchers.IO) { buildState(probeShell = true) }
-            // The preference flow owns simpleMode; re-read it so a toggle made while the probe was
-            // running is not rolled back by the result.
-            _uiState.update { baseState.copy(simpleMode = settingsRepo.simpleMode) }
+            _uiState.value = withContext(Dispatchers.IO) { buildState(probeShell = true) }
         }
     }
 
@@ -84,7 +66,6 @@ class HomeViewModel(
             isRootAvailable = isRootAvailable,
             isSafeMode = Natives.isSafeMode,
             isLateLoadMode = Natives.isLateLoadMode,
-            simpleMode = settingsRepo.simpleMode,
             currentManagerVersionCode = managerVersion.versionCode,
             systemInfo = SystemInfo(
                 kernelVersion = Os.uname().release,

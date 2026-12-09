@@ -2,16 +2,10 @@ package me.weishu.kernelsu.data.repository
 
 import android.content.ComponentName
 import android.content.Context
-import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.util.Log
 import androidx.core.content.edit
 import com.topjohnwu.superuser.ShellUtils
-import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.flow.conflate
-import kotlinx.coroutines.flow.distinctUntilChanged
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.magica.BootCompletedReceiver
@@ -36,8 +30,6 @@ class SettingsRepositoryImpl : SettingsRepository {
 
     private companion object {
         private const val INTENT_TOKEN_KEY = "intent_token"
-        private const val SIMPLE_MODE_KEY = "simple_mode"
-        private const val SHOW_MORE_MODULE_INFO_KEY = "show_more_module_info"
         private val secureRandom = SecureRandom()
     }
 
@@ -104,34 +96,6 @@ class SettingsRepositoryImpl : SettingsRepository {
     override var moduleSortActionFirst: Boolean
         get() = prefs.getBoolean("module_sort_action_first", false)
         set(value) = prefs.edit { putBoolean("module_sort_action_first", value) }
-
-    override var showMoreModuleInfo: Boolean
-        get() = prefs.getBoolean(SHOW_MORE_MODULE_INFO_KEY, false)
-        set(value) = prefs.edit { putBoolean(SHOW_MORE_MODULE_INFO_KEY, value) }
-
-    override val showMoreModuleInfoFlow: Flow<Boolean> = callbackFlow {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == SHOW_MORE_MODULE_INFO_KEY) trySend(prefs.getBoolean(SHOW_MORE_MODULE_INFO_KEY, false))
-        }
-        // The listener must stay strongly reachable: SharedPreferences only holds it weakly.
-        prefs.registerOnSharedPreferenceChangeListener(listener)
-        trySend(prefs.getBoolean(SHOW_MORE_MODULE_INFO_KEY, false))
-        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
-    }.conflate().distinctUntilChanged()
-
-    override var simpleMode: Boolean
-        get() = prefs.getBoolean(SIMPLE_MODE_KEY, false)
-        set(value) = prefs.edit { putBoolean(SIMPLE_MODE_KEY, value) }
-
-    override val simpleModeFlow: Flow<Boolean> = callbackFlow {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == SIMPLE_MODE_KEY) trySend(prefs.getBoolean(SIMPLE_MODE_KEY, false))
-        }
-        // The listener must stay strongly reachable: SharedPreferences only holds it weakly.
-        prefs.registerOnSharedPreferenceChangeListener(listener)
-        trySend(prefs.getBoolean(SIMPLE_MODE_KEY, false))
-        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
-    }.conflate().distinctUntilChanged()
 
     override var predictiveBackAnimation: String
         get() = prefs.getString("predictive_back_animation", "default") ?: "default"

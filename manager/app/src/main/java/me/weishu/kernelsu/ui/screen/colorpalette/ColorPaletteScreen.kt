@@ -25,8 +25,6 @@ fun ColorPaletteScreen() {
         onSetEnableNavigationBadge = viewModel::setEnableNavigationBadge,
         onSetEnablePredictiveBack = viewModel::setEnablePredictiveBack,
         onSetPredictiveBackAnimation = viewModel::setPredictiveBackAnimation,
-        onSetShowMoreModuleInfo = viewModel::setShowMoreModuleInfo,
-        onSetSimpleMode = viewModel::setSimpleMode,
         onSetEnableSwipeDismiss = viewModel::setEnableSwipeDismiss,
         onSetPagerInterceptionMode = viewModel::setPagerInterceptionMode,
         onSetPageScale = viewModel::setPageScale,

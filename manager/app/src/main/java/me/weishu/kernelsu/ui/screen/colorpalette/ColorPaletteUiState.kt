@@ -18,8 +18,6 @@ data class ColorPaletteScreenActions(
     val onSetEnableNavigationBadge: (Boolean) -> Unit,
     val onSetEnablePredictiveBack: (Boolean) -> Unit,
     val onSetPredictiveBackAnimation: (String) -> Unit,
-    val onSetShowMoreModuleInfo: (Boolean) -> Unit,
-    val onSetSimpleMode: (Boolean) -> Unit,
     val onSetEnableSwipeDismiss: (Boolean) -> Unit,
     val onSetPagerInterceptionMode: (Int) -> Unit,
     val onSetPageScale: (Float) -> Unit,
