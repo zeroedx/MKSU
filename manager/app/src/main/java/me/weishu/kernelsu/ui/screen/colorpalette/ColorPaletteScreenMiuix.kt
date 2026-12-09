@@ -30,9 +30,6 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuOpen
-import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -233,14 +230,6 @@ fun ColorPaletteScreenMiuix(
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                             SwitchPreference(
                                 title = stringResource(id = R.string.settings_enable_predictive_back),
-                                startAction = {
-                                    Icon(
-                                        Icons.AutoMirrored.Rounded.MenuOpen,
-                                        modifier = Modifier.padding(end = 6.dp),
-                                        contentDescription = stringResource(id = R.string.settings_enable_predictive_back),
-                                        tint = colorScheme.onBackground
-                                    )
-                                },
                                 checked = uiState.enablePredictiveBack,
                                 onCheckedChange = {
                                     actions.onSetEnablePredictiveBack(it)
@@ -251,14 +240,6 @@ fun ColorPaletteScreenMiuix(
                                 title = stringResource(id = R.string.settings_predictive_back_animation),
                                 summary = stringResource(id = R.string.settings_predictive_back_animation_summary),
                                 items = predictiveBackAnimationItems,
-                                startAction = {
-                                    Icon(
-                                        Icons.Rounded.Animation,
-                                        modifier = Modifier.padding(end = 6.dp),
-                                        contentDescription = stringResource(id = R.string.settings_predictive_back_animation),
-                                        tint = colorScheme.onBackground
-                                    )
-                                },
                                 selectedIndex = predictiveBackSelectedIndex,
                                 onSelectedIndexChange = { index ->
                                     actions.onSetPredictiveBackAnimation(
