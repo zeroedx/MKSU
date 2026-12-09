@@ -193,11 +193,11 @@ public final class SuFilePathHandler implements WebViewAssetLoader.PathHandler {
             );
         }
         if ("internal/colors.css".equals(path)) {
-            String css = MonetColorsProvider.INSTANCE.getColorsCss();
+            // Kept so the web UI's stylesheet request still resolves; colors are not injected.
             return new WebResourceResponse(
                     "text/css",
                     "utf-8",
-                    new ByteArrayInputStream(css.getBytes(StandardCharsets.UTF_8))
+                    new ByteArrayInputStream(new byte[0])
             );
         }
         try {
