@@ -161,16 +161,6 @@
     <string name="settings_theme_mode_system">Taki jak w systemie</string>
     <string name="settings_theme_mode_light">Jasny</string>
     <string name="settings_theme_mode_dark">Ciemny</string>
-    <string name="settings_key_color">Kolor przycisków</string>
-    <string name="settings_key_color_default">Domyślny</string>
-    <string name="color_blue">Niebieski</string>
-    <string name="color_red">Czerwony</string>
-    <string name="color_green">Zielony</string>
-    <string name="color_purple">Purpurowy</string>
-    <string name="color_orange">Pomarańczowy</string>
-    <string name="color_teal">Turkusowy</string>
-    <string name="color_pink">Różowy</string>
-    <string name="color_brown">Brązowy</string>
     <string name="module_repos">Repozytoria</string>
     <string name="module_repos_sort_name">Nazwa (A → Z)</string>
     <string name="module_repos_source_code">Kod źródłowy</string>

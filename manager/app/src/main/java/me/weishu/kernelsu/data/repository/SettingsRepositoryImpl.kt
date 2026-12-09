@@ -6,7 +6,6 @@ import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.util.Log
 import androidx.core.content.edit
-import com.materialkolor.dynamiccolor.ColorSpec
 import com.topjohnwu.superuser.ShellUtils
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -16,9 +15,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.magica.BootCompletedReceiver
-import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.screen.modulerepo.RepoSort
-import me.weishu.kernelsu.ui.theme.PaletteStyle
 import me.weishu.kernelsu.ui.util.FeatureSnapshot
 import me.weishu.kernelsu.ui.util.execKsud
 import me.weishu.kernelsu.ui.util.getFeaturePersistValue
@@ -48,10 +45,6 @@ class SettingsRepositoryImpl : SettingsRepository {
         ksuApp.getSharedPreferences(SETTINGS_PREFS, Context.MODE_PRIVATE)
     }
 
-    override var uiMode: String
-        get() = prefs.getString("ui_mode", UiMode.DEFAULT_VALUE) ?: UiMode.DEFAULT_VALUE
-        set(value) = prefs.edit { putString("ui_mode", value) }
-
     override var checkModuleUpdate: Boolean
         get() = prefs.getBoolean("module_check_update", true)
         set(value) = prefs.edit { putBoolean("module_check_update", value) }
@@ -59,22 +52,6 @@ class SettingsRepositoryImpl : SettingsRepository {
     override var themeMode: Int
         get() = prefs.getInt("color_mode", 0)
         set(value) = prefs.edit { putInt("color_mode", value) }
-
-    override var miuixMonet: Boolean
-        get() = prefs.getBoolean("miuix_monet", false)
-        set(value) = prefs.edit { putBoolean("miuix_monet", value) }
-
-    override var keyColor: Int
-        get() = prefs.getInt("key_color", 0)
-        set(value) = prefs.edit { putInt("key_color", value) }
-
-    override var colorStyle: String
-        get() = prefs.getString("color_style", PaletteStyle.TonalSpot.name) ?: PaletteStyle.TonalSpot.name
-        set(value) = prefs.edit { putString("color_style", value) }
-
-    override var colorSpec: String
-        get() = prefs.getString("color_spec", ColorSpec.SpecVersion.SPEC_2025.name) ?: ColorSpec.SpecVersion.SPEC_2025.name
-        set(value) = prefs.edit { putString("color_spec", value) }
 
     override var enablePredictiveBack: Boolean
         get() = prefs.getBoolean("enable_predictive_back", false)

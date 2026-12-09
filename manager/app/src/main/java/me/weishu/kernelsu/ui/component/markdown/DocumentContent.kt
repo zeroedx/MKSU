@@ -23,7 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -69,8 +68,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.registry.RegistryUrls
-import me.weishu.kernelsu.ui.LocalUiMode
-import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
@@ -299,20 +296,12 @@ private fun String.toDocumentUri(baseUrl: String?): URI? = runCatching {
 @Composable
 private fun documentPalette(): DocumentPalette {
     val dark = isInDarkTheme()
-    return when (LocalUiMode.current) {
-        UiMode.Material -> MaterialTheme.colorScheme.run {
-            DocumentPalette(
-                TextStyle(color = onSurface, fontSize = 15.sp, lineHeight = 23.sp),
-                onSurfaceVariant, primary, outlineVariant, surfaceContainerHigh, surfaceContainerLow, dark,
-            )
-        }
-        UiMode.Miuix -> MiuixTheme.colorScheme.run {
-            DocumentPalette(
-                TextStyle(color = onSurface, fontSize = 15.sp, lineHeight = 23.sp),
-                onSurfaceVariantSummary, primary, outline.copy(alpha = 0.5f),
-                onSurface.copy(alpha = if (dark) 0.08f else 0.045f).compositeOver(surface), surfaceVariant, dark,
-            )
-        }
+    return MiuixTheme.colorScheme.run {
+        DocumentPalette(
+            TextStyle(color = onSurface, fontSize = 15.sp, lineHeight = 23.sp),
+            onSurfaceVariantSummary, primary, outline.copy(alpha = 0.5f),
+            onSurface.copy(alpha = if (dark) 0.08f else 0.045f).compositeOver(surface), surfaceVariant, dark,
+        )
     }
 }
 

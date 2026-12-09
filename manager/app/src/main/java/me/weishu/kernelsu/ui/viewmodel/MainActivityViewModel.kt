@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import me.weishu.kernelsu.data.repository.SettingsRepository
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.ksuApp
-import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.theme.ThemeController
 
 class MainActivityViewModel(
@@ -55,16 +54,12 @@ class MainActivityViewModel(
             moduleDescriptionMaxLines = settingRepo.moduleDescriptionMaxLines,
             enablePredictiveBack = settingRepo.enablePredictiveBack,
             predictiveBackAnimation = settingRepo.predictiveBackAnimation,
-            uiMode = UiMode.fromValue(settingRepo.uiMode),
         )
     }
 
     private companion object {
         val observedKeys = setOf(
             "color_mode",
-            "key_color",
-            "color_style",
-            "color_spec",
             "page_scale",
             "module_description_max_lines",
             "enable_blur",
@@ -75,7 +70,6 @@ class MainActivityViewModel(
             "pager_interception_mode",
             "enable_predictive_back",
             "predictive_back_animation",
-            "ui_mode",
         )
     }
 }

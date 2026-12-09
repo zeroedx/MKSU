@@ -1,7 +1,6 @@
 package me.weishu.kernelsu.ui.viewmodel
 
 import androidx.compose.runtime.Immutable
-import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.theme.AppSettings
 
 @Immutable
@@ -17,5 +16,4 @@ data class MainActivityUiState(
     val moduleDescriptionMaxLines: Int = 4,
     val enablePredictiveBack: Boolean,
     val predictiveBackAnimation: String,
-    val uiMode: UiMode,
 )

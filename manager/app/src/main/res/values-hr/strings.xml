@@ -158,16 +158,6 @@
     <string name="settings_theme_mode_system">Prati sustav</string>
     <string name="settings_theme_mode_light">Svijetla</string>
     <string name="settings_theme_mode_dark">Tamna</string>
-    <string name="settings_key_color">Boja ključa</string>
-    <string name="settings_key_color_default">Zadano</string>
-    <string name="color_blue">Plava</string>
-    <string name="color_red">Crvena</string>
-    <string name="color_green">Zelena</string>
-    <string name="color_purple">Ljubičasta</string>
-    <string name="color_orange">Narančasta</string>
-    <string name="color_teal">Tirkizna</string>
-    <string name="color_pink">Ružičasta</string>
-    <string name="color_brown">Smeđa</string>
     <string name="module_repos">Repozitoriji</string>
     <string name="module_repos_sort_name">Naziv (A → Z)</string>
     <string name="module_repos_source_code">Izvorni kod</string>

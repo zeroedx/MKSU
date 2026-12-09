@@ -2,23 +2,17 @@ package me.weishu.kernelsu.ui.theme
 
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.view.WindowInsetsControllerCompat
-import com.materialkolor.dynamiccolor.ColorSpec
 import me.weishu.kernelsu.ui.webui.MonetColorsProvider
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.LocalContentColor
 import top.yukonga.miuix.kmp.theme.MiuixTheme
-import top.yukonga.miuix.kmp.theme.ThemeColorSpec
 import top.yukonga.miuix.kmp.theme.ThemeController
-import top.yukonga.miuix.kmp.theme.ThemePaletteStyle
 
 @Composable
 fun MiuixKernelSUTheme(
@@ -52,31 +46,14 @@ fun MiuixKernelSUTheme(
 
 @Composable
 internal fun rememberMiuixThemeController(appSettings: AppSettings, darkTheme: Boolean): ThemeController {
-    val context = LocalContext.current
-    val seed = when {
-        appSettings.keyColor != 0 -> Color(appSettings.keyColor)
-        appSettings.colorMode.isMonet ->
-            (if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)).primary
-        else -> null
-    }
-    return remember(appSettings, darkTheme, seed) {
+    return remember(appSettings, darkTheme) {
         ThemeController(
             colorSchemeMode = when (appSettings.colorMode) {
-                ColorMode.SYSTEM -> ColorSchemeMode.System
-                ColorMode.LIGHT -> ColorSchemeMode.Light
-                ColorMode.DARK -> ColorSchemeMode.Dark
-                ColorMode.MONET_SYSTEM -> ColorSchemeMode.MonetSystem
-                ColorMode.MONET_LIGHT -> ColorSchemeMode.MonetLight
-                ColorMode.MONET_DARK, ColorMode.DARK_AMOLED -> ColorSchemeMode.MonetDark
+                ColorMode.SYSTEM, ColorMode.MONET_SYSTEM -> ColorSchemeMode.System
+                ColorMode.LIGHT, ColorMode.MONET_LIGHT -> ColorSchemeMode.Light
+                ColorMode.DARK, ColorMode.MONET_DARK, ColorMode.DARK_AMOLED -> ColorSchemeMode.Dark
             },
-            keyColor = seed,
             isDark = darkTheme,
-            paletteStyle = ThemePaletteStyle.valueOf(appSettings.paletteStyle.name),
-            colorSpec = if (appSettings.colorSpec.effectiveFor(appSettings.paletteStyle) == ColorSpec.SpecVersion.SPEC_2025) {
-                ThemeColorSpec.Spec2025
-            } else {
-                ThemeColorSpec.Spec2021
-            },
         )
     }
 }

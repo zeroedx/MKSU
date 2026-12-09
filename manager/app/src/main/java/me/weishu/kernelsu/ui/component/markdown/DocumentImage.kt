@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -58,8 +57,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import me.weishu.kernelsu.data.registry.RegistryUrls
 import me.weishu.kernelsu.ksuApp
-import me.weishu.kernelsu.ui.LocalUiMode
-import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
 import me.weishu.kernelsu.ui.util.readBody
 import okhttp3.HttpUrl
@@ -121,10 +118,7 @@ internal class DocumentImage internal constructor(
                     },
                 )
                 null -> if (alt.isNotBlank()) {
-                    val color = when (LocalUiMode.current) {
-                        UiMode.Material -> MaterialTheme.colorScheme.onSurface
-                        UiMode.Miuix -> MiuixTheme.colorScheme.onBackground
-                    }
+                    val color = MiuixTheme.colorScheme.onBackground
                     BasicText(
                         text = alt,
                         modifier = Modifier.clearAndSetSemantics {},

@@ -33,8 +33,6 @@ import me.weishu.kernelsu.data.repository.ModuleRepositoryImpl
 import me.weishu.kernelsu.data.repository.SettingsRepository
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.ksuApp
-import me.weishu.kernelsu.ui.LocalUiMode
-import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.component.SearchStatus
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.navigation3.Route
@@ -438,10 +436,9 @@ class ModuleRestorationTest {
         CompositionLocalProvider(
             LocalActivityResultRegistryOwner provides permissions,
             LocalViewModelStoreOwner provides owner,
-            LocalUiMode provides UiMode.Material,
             LocalNavigator provides rememberNavigator(Route.Main),
         ) {
-            KernelSUTheme(ThemeController.getAppSettings(), UiMode.Material) {
+            KernelSUTheme(ThemeController.getAppSettings()) {
                 ModulePager(bottomInnerPadding = 0.dp, isCurrentPage = active)
             }
         }

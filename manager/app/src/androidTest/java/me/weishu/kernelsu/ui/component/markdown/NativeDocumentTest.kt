@@ -39,8 +39,6 @@ import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import me.weishu.kernelsu.ui.LocalUiMode
-import me.weishu.kernelsu.ui.UiMode
 import me.weishu.kernelsu.ui.theme.KernelSUTheme
 import me.weishu.kernelsu.ui.theme.LocalColorMode
 import org.junit.Assert.assertEquals
@@ -94,11 +92,9 @@ class NativeDocumentTest {
             """.trimIndent())
         }
         compose.setContent {
-            CompositionLocalProvider(LocalUiMode provides UiMode.Miuix) {
-                KernelSUTheme {
+            KernelSUTheme {
                     Readme(readme, baseUrl = "https://modules.kernelsu.org/")
                 }
-            }
         }
         awaitText("Read the installation note.")
         compose.onNodeWithText("Read the installation note.").performFirstLinkClick()
@@ -126,7 +122,7 @@ class NativeDocumentTest {
             </details>
         """.trimIndent()
         compose.setContent {
-            CompositionLocalProvider(LocalUiMode provides UiMode.Material, LocalUriHandler provides handler) {
+            CompositionLocalProvider(LocalUriHandler provides handler) {
                 KernelSUTheme {
                     NativeDocumentContent(changelog, baseUrl = "https://modules.kernelsu.org/") {}
                 }
@@ -230,11 +226,9 @@ class NativeDocumentTest {
             </picture></p>
         """.trimIndent()
         compose.setContent {
-            CompositionLocalProvider(LocalUiMode provides UiMode.Miuix) {
-                KernelSUTheme {
+            KernelSUTheme {
                     NativeDocumentContent(readme, baseUrl = null) {}
                 }
-            }
         }
         awaitText("Introduction")
         val logoNode = compose.onNodeWithContentDescription("Logo")
@@ -281,7 +275,7 @@ class NativeDocumentTest {
                 </details>
             """.trimIndent()
             compose.setContent {
-                KernelSUTheme { NativeDocumentContent(html, baseUrl = null) {} }
+            KernelSUTheme { NativeDocumentContent(html, baseUrl = null) {} }
             }
             val expectedHeight = with(compose.density) { 2.dp.toPx() }
             val image = compose.onNodeWithContentDescription("Loaded image")
@@ -307,14 +301,12 @@ class NativeDocumentTest {
         val hash = "be576ed6b785ba35266b6c3e2fcdff2b641560e2"
         var surface = androidx.compose.ui.graphics.Color.Unspecified
         compose.setContent {
-            CompositionLocalProvider(LocalUiMode provides UiMode.Miuix) {
-                KernelSUTheme {
+            KernelSUTheme {
                     surface = MiuixTheme.colorScheme.surface
                     Box(Modifier.width(240.dp).background(surface)) {
                         NativeDocumentContent("<p><code>$hash</code></p>", baseUrl = null) {}
                     }
                 }
-            }
         }
         awaitText(hash)
         val frame = compose.onNodeWithText(hash).captureToImage().toPixelMap()
@@ -454,7 +446,7 @@ class NativeDocumentTest {
 
     private fun setPagerDocument(html: String, width: Dp) {
         compose.setContent {
-            KernelSUTheme(uiMode = UiMode.Miuix) {
+            KernelSUTheme {
                 HorizontalPager(rememberPagerState(pageCount = { 2 }), Modifier.width(width)) { page ->
                     if (page == 0) NativeDocumentContent(html, baseUrl = null) {}
                     else BasicText("Next page")

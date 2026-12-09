@@ -4,13 +4,8 @@ import kotlinx.coroutines.flow.Flow
 import me.weishu.kernelsu.ui.util.FeatureSnapshot
 
 interface SettingsRepository {
-    var uiMode: String
     var checkModuleUpdate: Boolean
     var themeMode: Int
-    var miuixMonet: Boolean
-    var keyColor: Int
-    var colorStyle: String
-    var colorSpec: String
     var enablePredictiveBack: Boolean
     var enableSwipeDismiss: Boolean
     var pagerInterceptionMode: Int

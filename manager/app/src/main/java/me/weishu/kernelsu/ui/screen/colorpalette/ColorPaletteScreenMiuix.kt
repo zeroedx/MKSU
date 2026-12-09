@@ -6,7 +6,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -34,20 +33,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuOpen
 import androidx.compose.material.icons.rounded.Animation
-import androidx.compose.material.icons.rounded.AspectRatio
-import androidx.compose.material.icons.rounded.BlurOn
-import androidx.compose.material.icons.rounded.CallToAction
-import androidx.compose.material.icons.rounded.Colorize
 import androidx.compose.material.icons.rounded.Dashboard
-import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.DesignServices
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Pin
-import androidx.compose.material.icons.rounded.Style
-import androidx.compose.material.icons.rounded.Wallpaper
-import androidx.compose.material.icons.rounded.WaterDrop
-import androidx.compose.material.icons.rounded.Swipe
-import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -69,7 +56,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.materialkolor.dynamiccolor.ColorSpec
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.repository.SettingsRepositoryImpl
 import me.weishu.kernelsu.ui.animation.predictiveback.predictiveBackAnimationIndex
@@ -77,12 +63,8 @@ import me.weishu.kernelsu.ui.animation.predictiveback.predictiveBackAnimationVal
 import me.weishu.kernelsu.ui.component.bottombar.BottomBarDestination
 import me.weishu.kernelsu.ui.component.bottombar.useNavigationRail
 import me.weishu.kernelsu.ui.component.miuix.ScaleDialog
-import me.weishu.kernelsu.ui.theme.ColorMode
-import me.weishu.kernelsu.ui.theme.LocalColorMode
 import me.weishu.kernelsu.ui.theme.LocalEnableBlur
-import me.weishu.kernelsu.ui.theme.PaletteStyle
 import me.weishu.kernelsu.ui.theme.isInDarkTheme
-import me.weishu.kernelsu.ui.theme.keyColorOptions
 import me.weishu.kernelsu.ui.util.LocalPageBackdrop
 import me.weishu.kernelsu.ui.util.overScrollTopAppBar
 import me.weishu.kernelsu.ui.util.rememberBlurBackdrop
@@ -126,8 +108,6 @@ fun ColorPaletteScreenMiuix(
     val backdrop = rememberBlurBackdrop(enableBlurState)
     val tabBackdrop = backdrop ?: rememberLayerBackdrop()
     val uiState = state.uiState
-    val currentColorMode = state.currentColorMode
-    val isDark = currentColorMode.isDark || currentColorMode.isSystem && isSystemInDarkTheme()
     val predictiveBackAnimationItems = listOf(
         stringResource(R.string.settings_predictive_back_default),
         stringResource(R.string.settings_predictive_back_aosp),
@@ -203,86 +183,6 @@ fun ColorPaletteScreenMiuix(
                             actions.onSetThemeMode(index)
                         },
                     )
-
-                    Card(
-                        modifier = Modifier
-                            .padding(top = 12.dp)
-                            .fillMaxWidth(),
-                    ) {
-                        SwitchPreference(
-                            title = stringResource(id = R.string.settings_monet),
-                            checked = uiState.miuixMonet,
-                            onCheckedChange = {
-                                actions.onSetMiuixMonet(it)
-                            }
-                        )
-
-                        AnimatedVisibility(
-                            visible = uiState.miuixMonet
-                        ) {
-                            Column {
-                                val colorItems = listOf(
-                                    stringResource(id = R.string.settings_key_color_default),
-                                    stringResource(id = R.string.color_red),
-                                    stringResource(id = R.string.color_pink),
-                                    stringResource(id = R.string.color_purple),
-                                    stringResource(id = R.string.color_deep_purple),
-                                    stringResource(id = R.string.color_indigo),
-                                    stringResource(id = R.string.color_blue),
-                                    stringResource(id = R.string.color_cyan),
-                                    stringResource(id = R.string.color_teal),
-                                    stringResource(id = R.string.color_green),
-                                    stringResource(id = R.string.color_yellow),
-                                    stringResource(id = R.string.color_amber),
-                                    stringResource(id = R.string.color_orange),
-                                    stringResource(id = R.string.color_brown),
-                                    stringResource(id = R.string.color_blue_grey),
-                                    stringResource(id = R.string.color_sakura),
-                                )
-                                val colorValues = listOf(0) + keyColorOptions
-                                GlassDropdownPreference(
-                                    backdrop = LocalPageBackdrop.current,
-                                    title = stringResource(id = R.string.settings_key_color),
-                                    items = colorItems,
-                                    selectedIndex = colorValues.indexOf(uiState.keyColor).takeIf { it >= 0 } ?: 0,
-                                    onSelectedIndexChange = { index ->
-                                        actions.onSetKeyColor(colorValues[index])
-                                    }
-                                )
-
-                                AnimatedVisibility(
-                                    visible = uiState.keyColor != 0
-                                ) {
-                                    Column {
-                                        val styles = PaletteStyle.entries
-                                        GlassDropdownPreference(
-                                            backdrop = LocalPageBackdrop.current,
-                                            title = stringResource(R.string.settings_color_style),
-                                            items = styles.map { it.name },
-                                            selectedIndex = styles.indexOfFirst { it.name == uiState.colorStyle }.coerceAtLeast(0),
-                                            onSelectedIndexChange = { index ->
-                                                actions.onSetColorStyle(styles[index].name)
-                                            }
-                                        )
-
-                                        val isCmf = state.currentPaletteStyle == PaletteStyle.Cmf
-                                        val specs = if (isCmf) listOf(ColorSpec.SpecVersion.SPEC_2026)
-                                        else ColorSpec.SpecVersion.entries.filter { it != ColorSpec.SpecVersion.SPEC_2026 }
-                                        GlassDropdownPreference(
-                                            backdrop = LocalPageBackdrop.current,
-                                            title = stringResource(R.string.settings_color_spec),
-                                            items = specs.map { it.name },
-                                            selectedIndex = specs.indexOfFirst { it.name == uiState.colorSpec }.coerceAtLeast(0),
-                                            enabled = !isCmf,
-                                            onSelectedIndexChange = { index ->
-                                                actions.onSetColorSpec(specs[index].name)
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
 
                     Card(
                         modifier = Modifier
@@ -524,16 +424,15 @@ private fun ThemePreviewCardMiuix(
     val railCollapsed = useRail && !railExpanded
 
     val colors = colorScheme
-    val monet = ColorMode.fromValue(LocalColorMode.current).isMonet
-    val bgColor = if (monet) colors.background else colors.surface
-    val textColor = if (monet) colors.onSurface else colors.onBackground
+    val bgColor = colors.surface
+    val textColor = colors.onBackground
     val accentCardColor = when {
         isDynamicColor -> colors.secondaryContainerVariant
         isInDarkTheme() -> Color(0xFF1A3825)
         else -> Color(0xFFDFFAE4)
     }
-    val cardColor = if (monet) colors.surfaceContainer else colors.surfaceVariant
-    val navBarColor = if (monet) colors.surfaceContainer else colors.surface
+    val cardColor = colors.surfaceVariant
+    val navBarColor = colors.surface
     val iconColor = colors.primary
     val navSelectedColor = colors.onSurfaceContainer
     val navUnselectedColor = navSelectedColor.copy(alpha = 0.5f)
