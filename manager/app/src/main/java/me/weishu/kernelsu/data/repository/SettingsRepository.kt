@@ -5,12 +5,12 @@ import me.weishu.kernelsu.ui.util.FeatureSnapshot
 interface SettingsRepository {
     var checkModuleUpdate: Boolean
     var themeMode: Int
+    var miuixPureBlack: Boolean
     var enablePredictiveBack: Boolean
     var enableSwipeDismiss: Boolean
     var pagerInterceptionMode: Int
     var enableBlur: Boolean
     var enableFloatingBottomBar: Boolean
-    var enableFloatingBottomBarBlur: Boolean
     var enableNavigationBadge: Boolean
     var navigationRailExpanded: Boolean
     var pageScale: Float

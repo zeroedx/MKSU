@@ -12,9 +12,9 @@ data class ColorPaletteUiState(
 data class ColorPaletteScreenActions(
     val onBack: () -> Unit,
     val onSetThemeMode: (Int) -> Unit,
+    val onSetMiuixPureBlack: (Boolean) -> Unit,
     val onSetEnableBlur: (Boolean) -> Unit,
     val onSetEnableFloatingBottomBar: (Boolean) -> Unit,
-    val onSetEnableFloatingBottomBarBlur: (Boolean) -> Unit,
     val onSetEnableNavigationBadge: (Boolean) -> Unit,
     val onSetEnablePredictiveBack: (Boolean) -> Unit,
     val onSetPredictiveBackAnimation: (String) -> Unit,

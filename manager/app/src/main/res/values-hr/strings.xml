@@ -153,6 +153,10 @@
     <string name="settings_theme_mode_system">Prati sustav</string>
     <string name="settings_theme_mode_light">Svijetla</string>
     <string name="settings_theme_mode_dark">Tamna</string>
+    <string name="settings_theme_pure_black">Potpuno crna pozadina</string>
+    <string name="settings_theme_pure_black_summary">Koristi potpuno crnu pozadinu u tamnom načinu rada</string>
+    <string name="settings_theme_group_interface">Sučelje</string>
+    <string name="settings_theme_group_navigation">Navigacija</string>
     <string name="module_repos">Repozitoriji</string>
     <string name="module_repos_sort_name">Naziv (A → Z)</string>
     <string name="module_repos_source_code">Izvorni kod</string>

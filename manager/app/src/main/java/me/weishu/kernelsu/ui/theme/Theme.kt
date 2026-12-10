@@ -31,11 +31,12 @@ enum class ColorMode(val value: Int) {
 
 data class AppSettings(
     val colorMode: ColorMode,
+    val miuixPureBlack: Boolean = false,
 )
 
 object ThemeController {
     fun getAppSettings(repo: SettingsRepository = SettingsRepositoryImpl()): AppSettings {
-        return AppSettings(ColorMode.fromValue(repo.themeMode))
+        return AppSettings(ColorMode.fromValue(repo.themeMode), repo.miuixPureBlack)
     }
 }
 
@@ -65,8 +66,6 @@ val LocalColorMode = staticCompositionLocalOf { 0 }
 val LocalEnableBlur = staticCompositionLocalOf { false }
 
 val LocalEnableFloatingBottomBar = staticCompositionLocalOf { false }
-
-val LocalEnableFloatingBottomBarBlur = staticCompositionLocalOf { false }
 
 val LocalEnableNavigationBadge = staticCompositionLocalOf { true }
 

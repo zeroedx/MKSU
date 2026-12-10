@@ -45,7 +45,6 @@ class SettingsViewModel(
             val predictiveBackAnimation = repo.predictiveBackAnimation
             val enableBlur = repo.enableBlur
             val enableFloatingBottomBar = repo.enableFloatingBottomBar
-            val enableFloatingBottomBarBlur = repo.enableFloatingBottomBarBlur
             val enableNavigationBadge = repo.enableNavigationBadge
             val pageScale = repo.pageScale
             val moduleDescriptionMaxLines = repo.moduleDescriptionMaxLines
@@ -98,13 +97,13 @@ class SettingsViewModel(
                 it.copy(
                     checkModuleUpdate = checkModuleUpdate,
                     themeMode = themeMode,
+                    miuixPureBlack = repo.miuixPureBlack,
                     enablePredictiveBack = enablePredictiveBack,
                     enableSwipeDismiss = enableSwipeDismiss,
                     pagerInterceptionMode = pagerInterceptionMode,
                     predictiveBackAnimation = predictiveBackAnimation,
                     enableBlur = enableBlur,
                     enableFloatingBottomBar = enableFloatingBottomBar,
-                    enableFloatingBottomBarBlur = enableFloatingBottomBarBlur,
                     enableNavigationBadge = enableNavigationBadge,
                     pageScale = pageScale,
                     moduleDescriptionMaxLines = moduleDescriptionMaxLines,
@@ -143,6 +142,11 @@ class SettingsViewModel(
         _uiState.update { it.copy(themeMode = mode) }
     }
 
+    fun setMiuixPureBlack(enabled: Boolean) {
+        repo.miuixPureBlack = enabled
+        _uiState.update { it.copy(miuixPureBlack = enabled) }
+    }
+
     fun setEnablePredictiveBack(enabled: Boolean) {
         repo.enablePredictiveBack = enabled
         _uiState.update { it.copy(enablePredictiveBack = enabled) }
@@ -172,11 +176,6 @@ class SettingsViewModel(
     fun setEnableFloatingBottomBar(enabled: Boolean) {
         repo.enableFloatingBottomBar = enabled
         _uiState.update { it.copy(enableFloatingBottomBar = enabled) }
-    }
-
-    fun setEnableFloatingBottomBarBlur(enabled: Boolean) {
-        repo.enableFloatingBottomBarBlur = enabled
-        _uiState.update { it.copy(enableFloatingBottomBarBlur = enabled) }
     }
 
     fun setEnableNavigationBadge(enabled: Boolean) {

@@ -237,6 +237,10 @@
     <string name="settings_theme_mode_system">Según el sistema</string>
     <string name="settings_theme_mode_light">Claro</string>
     <string name="settings_theme_mode_dark">Oscuro</string>
+    <string name="settings_theme_pure_black">Fondo negro puro</string>
+    <string name="settings_theme_pure_black_summary">Usar un fondo negro puro en el modo oscuro</string>
+    <string name="settings_theme_group_interface">Interfaz</string>
+    <string name="settings_theme_group_navigation">Navegación</string>
     <string name="settings_page_scale">Escala de página</string>
     <string name="settings_page_scale_summary">Ajusta la escala de visualización global.</string>
     <string name="settings_module_description_max_lines">Líneas máximas de la descripción del módulo</string>
@@ -265,9 +269,6 @@
     <string name="settings_enable_blur">Desenfoque</string>
     <string name="settings_enable_blur_summary">Activa el efecto de desenfoque en las barras superior e inferior.</string>
     <string name="settings_floating_bottom_bar">Barra inferior flotante</string>
-    <string name="settings_floating_bottom_bar_summary">Usa una barra inferior flotante al estilo de Apple.</string>
-    <string name="settings_enable_glass">Liquid Glass</string>
-    <string name="settings_enable_glass_summary">Activa el efecto Liquid Glass en la barra inferior flotante.</string>
     <string name="show_only_primary_user_apps">Mostrar solo aplicaciones del usuario principal</string>
     <string name="settings_auto_jailbreak">Jailbreak automático</string>
     <string name="settings_auto_jailbreak_summary">Usa Magica automáticamente para escalar privilegios cuando se detecte SELinux en modo permisivo al arrancar. Requiere conceder a esta aplicación el permiso de inicio automático.</string>
