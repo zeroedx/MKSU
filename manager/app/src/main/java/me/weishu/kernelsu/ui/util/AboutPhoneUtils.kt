@@ -6,10 +6,8 @@ import java.util.regex.Pattern
 /**
  * Device and system version strings for the home info card.
  *
- * Ported from XMillet `ui/util/AboutPhoneUtils.kt` (univers629/XMillet, commit 755ceeeb). Only the
- * package name, the property-reader seam used by unit tests and the empty-string guard in
- * [compareValidVersion] differ; the XMS package-suffix comparison, the Beta suffix position, the
- * `OS` prefix and the fallback order follow upstream.
+ * Ported from XMillet `ui/util/AboutPhoneUtils.kt` (univers629/XMillet, commit 755ceeeb).
+ * System versions omit the `OS` prefix in the home info card.
  */
 object AboutPhoneUtils {
     private val VERSION_PATTERN = Pattern.compile("^[a-zA-Z][0-9]{1,3}$")
@@ -36,19 +34,13 @@ object AboutPhoneUtils {
         if (os.isEmpty()) {
             os = read("ro.build.version.incremental", Build.VERSION.INCREMENTAL.orEmpty())
         }
-        val rawIncremental = read("ro.mi.os.version.incremental", "")
-        return if (rawIncremental.startsWith("OS") && !os.startsWith("OS")) "OS$os" else os
-    }
-
-    private fun getOsVersionCode(read: (String, String) -> String): String {
-        val str = read("ro.mi.os.version.incremental", "")
-        return if (str.isEmpty() || !str.startsWith("OS") || str.length <= 2) str else str.substring(2)
+        return os.removePrefix("OS")
     }
 
     private fun addVersionSuffix(read: (String, String) -> String): String {
         var xmsVersion = read("persist.sys.xms.version", "")
         val roXmsVersion = read("ro.mi.xms.version.incremental", "")
-        val osVersionCode = getOsVersionCode(read)
+        val osVersionCode = read("ro.mi.os.version.incremental", "")
 
         val isXmsValid = isValid(xmsVersion)
         val isRoXmsValid = isValid(roXmsVersion)

@@ -16,12 +16,12 @@ class AboutPhoneUtilsTest {
     }
 
     @Test
-    fun osVersionAppendsXmsSuffixAfterOsPrefix() {
+    fun osVersionAppendsXmsSuffixWithoutOsPrefix() {
         val read = props(
             "ro.mi.os.version.incremental" to "OS4.0.6.0.XPCCNXM",
             "persist.sys.xms.version" to "X3",
         )
-        assertEquals("OS4.0.6.0.XPCCNXM.X3", AboutPhoneUtils.getOsVersion(read))
+        assertEquals("4.0.6.0.XPCCNXM.X3", AboutPhoneUtils.getOsVersion(read))
     }
 
     @Test
@@ -31,7 +31,7 @@ class AboutPhoneUtilsTest {
             "persist.sys.xms.version" to "X3",
             "ro.mi.xms.version.incremental" to "X5",
         )
-        assertEquals("OS4.0.6.0.XPCCNXM.X5", AboutPhoneUtils.getOsVersion(read))
+        assertEquals("4.0.6.0.XPCCNXM.X5", AboutPhoneUtils.getOsVersion(read))
     }
 
     @Test
@@ -40,19 +40,25 @@ class AboutPhoneUtilsTest {
             "ro.mi.os.version.incremental" to "OS3.0.313.0 Beta",
             "persist.sys.xms.version" to "X7",
         )
-        assertEquals("OS3.0.313.0.X7 Beta", AboutPhoneUtils.getOsVersion(read))
+        assertEquals("3.0.313.0.X7 Beta", AboutPhoneUtils.getOsVersion(read))
     }
 
     @Test
-    fun osVersionWithoutXmsKeepsOsPrefix() {
+    fun osVersionWithoutXmsOmitsOsPrefix() {
         val read = props("ro.mi.os.version.incremental" to "OS4.0.6.0.XPCCNXM")
-        assertEquals("OS4.0.6.0.XPCCNXM", AboutPhoneUtils.getOsVersion(read))
+        assertEquals("4.0.6.0.XPCCNXM", AboutPhoneUtils.getOsVersion(read))
     }
 
     @Test
     fun osVersionFallsBackToSystemIncremental() {
         val read = props("ro.system.build.version.incremental" to "SYS1.2.3")
         assertEquals("SYS1.2.3", AboutPhoneUtils.getOsVersion(read))
+    }
+
+    @Test
+    fun osVersionOmitsOsPrefixFromFallback() {
+        val read = props("ro.system.build.version.incremental" to "OS4.0.6.0.XPCCNXM")
+        assertEquals("4.0.6.0.XPCCNXM", AboutPhoneUtils.getOsVersion(read))
     }
 
     @Test
