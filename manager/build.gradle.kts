@@ -27,7 +27,7 @@ fun getVersionCode(): Int {
 }
 
 fun getVersionName(): String {
-    // 42xxx -> 4.2.0, 43xxx -> 4.3.0.
+    // The commit count drives the minor digit: 428xx -> 4.2.8, 429xx -> 4.2.9, 430xx -> 4.3.0.
     val versionCode = getVersionCode()
-    return "${versionCode / 10000}.${versionCode / 1000 % 10}.0"
+    return "${versionCode / 10000}.${versionCode / 1000 % 10}.${versionCode / 100 % 10}"
 }
