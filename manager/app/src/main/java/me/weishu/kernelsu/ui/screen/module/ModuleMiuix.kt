@@ -132,8 +132,6 @@ import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
-import top.yukonga.miuix.kmp.glass.GlassFloatingActionButton
-import top.yukonga.miuix.kmp.glass.GlassFloatingActionButtonDefaults
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.glass.GlassPopupItem
 import top.yukonga.miuix.kmp.glass.GlassTextField
@@ -304,6 +302,25 @@ fun ModulePagerMiuix(
                     title = stringResource(R.string.module),
                     actions = {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (uiState.installButtonVisible) {
+                                GlassIconButton(
+                                    onClick = {
+                                        // Select the zip files to install
+                                        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                                            type = "application/zip"
+                                            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                                        }
+                                        selectZipLauncher.launch(intent)
+                                    },
+                                ) {
+                                    Icon(
+                                        modifier = Modifier.size(28.dp),
+                                        imageVector = Icons.Rounded.Add,
+                                        tint = colorScheme.onSurface,
+                                        contentDescription = moduleInstall,
+                                    )
+                                }
+                            }
                             if (!uiState.magiskInstalled) {
                                 GlassSearchButton(searchStatus.label) {
                                     actions.onSearchStatusChange(searchStatus.copy(current = SearchStatus.Status.EXPANDED))
@@ -349,82 +366,7 @@ fun ModulePagerMiuix(
                     backgroundAlpha = { if (overlap.value) 1f else 0f },
                 )
             },
-            floatingActionButton = {
-                if (uiState.installButtonVisible) {
-                    val moduleInstall = stringResource(id = R.string.module_install)
-                    val confirmTitle = stringResource(R.string.module)
-                    var zipUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
-                    val confirmDialog = rememberConfirmDialog(
-                        onConfirm = {
-                            actions.onOpenFlash(zipUris)
-                        }
-                    )
-                    val selectZipLauncher = rememberLauncherForActivityResult(
-                        contract = ActivityResultContracts.StartActivityForResult()
-                    ) { activityResult ->
-                        val uris = mutableListOf<Uri>()
-                        if (activityResult.resultCode != RESULT_OK) {
-                            return@rememberLauncherForActivityResult
-                        }
-                        val data = activityResult.data ?: return@rememberLauncherForActivityResult
-                        val clipData = data.clipData
-
-                        if (clipData != null) {
-                            for (i in 0 until clipData.itemCount) {
-                                clipData.getItemAt(i)?.uri?.let { uris.add(it) }
-                            }
-                        } else {
-                            data.data?.let { uris.add(it) }
-                        }
-
-                        if (uris.size == 1) {
-                            actions.onOpenFlash(listOf(uris.first()))
-                        } else if (uris.size > 1) {
-                            // multiple files selected
-                            zipUris = uris
-                            val moduleNames = uris.mapIndexed { index, uri -> "\n${index + 1}. ${uri.getFileName(context)}" }.joinToString("")
-                            val confirmContent = installPromptWithName.format(moduleNames)
-                            confirmDialog.showConfirm(
-                                title = confirmTitle,
-                                content = confirmContent
-                            )
-                        }
-                    }
-                    GlassFloatingActionButton(
-                        backdrop = backdrop,
-                        modifier = Modifier
-                            .padding(bottom = bottomInnerPadding + 20.dp, end = 20.dp),
-                        onClick = {
-                            // Select the zip files to install
-                            val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
-                                type = "application/zip"
-                                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-                            }
-                            selectZipLauncher.launch(intent)
-                        },
-                        content = {
-                            Icon(
-                                Icons.Rounded.Add,
-                                moduleInstall,
-                                modifier = Modifier.size(28.dp),
-                                tint = colorScheme.onPrimary
-                            )
-                        },
-                    )
-                }
-            },
             popupHost = {},
-            snackbarHost = {
-                SnackbarHost(
-                    state = snackbarHostState,
-                    modifier = if (uiState.installButtonVisible) {
-                        Modifier
-                    } else {
-                        // No FAB slot to stack above: keep the snackbar clear of the main bottom bar.
-                        Modifier.padding(bottom = bottomInnerPadding + 20.dp)
-                    },
-                )
-            },
             contentWindowInsets = miuixPageHorizontalInsets()
         ) { scaffoldPadding ->
             if (uiState.magiskInstalled) {
@@ -456,7 +398,7 @@ fun ModulePagerMiuix(
             )
             val contentPadding = innerPadding.withContentPadding(
                 extraTop = 6.dp,
-                bottom = bottomInnerPadding + GlassFloatingActionButtonDefaults.Size + 20.dp + 12.dp,
+                bottom = bottomInnerPadding + 12.dp,
             )
             PullToRefresh(
                 modifier = (if (backdrop != null) Modifier.layerBackdrop(backdrop) else Modifier)
