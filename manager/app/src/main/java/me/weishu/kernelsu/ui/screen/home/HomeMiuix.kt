@@ -153,7 +153,7 @@ fun HomePagerMiuix(
                         }
                         if (state.showLkmUpdate) {
                             WarningCard(
-                                message = lkmUpdateMessage(state),
+                                message = stringResource(R.string.home_lkm_update_available),
                                 level = WarningLevel.Notice,
                                 onClick = actions.onInstallClick,
                             )
