@@ -18,6 +18,10 @@ echo 'echo ok' > "$stage/service.sh"
 echo 'insmod example.ko' > "$stage/service.sh"
 [[ $(check) == *'test kernel'* ]]
 rm "$stage/service.sh"
+odd_name=$'driver name\nsecond line.ko'
+touch "$stage/$odd_name"
+[[ $(check) == *'test kernel'* ]]
+rm "$stage/$odd_name"
 touch "$stage/driver.ko"
 [[ $(check) == *'test kernel'* ]]
 touch "$live/driver.ko" "$stage/webroot/page.html"

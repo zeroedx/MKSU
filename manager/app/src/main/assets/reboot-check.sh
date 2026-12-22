@@ -1,3 +1,4 @@
+# shellcheck shell=busybox
 # Read-only. Arguments: adb directory, then module IDs toggled by the manager.
 base=$1
 shift
@@ -12,6 +13,8 @@ inspect() {
     peer=$2
     [ -d "$dir" ] || return 0
     if [ -L "$dir" ] || [ ! -r "$dir" ]; then report unknown; return; fi
+    # The bundled BusyBox ash supports NUL-delimited read, unlike dash.
+    # shellcheck disable=SC3045
     (
         cd "$dir" || { report unknown; exit; }
         find . -path ./webroot -prune -o ! -type d -print0 || printf './!error\0'
