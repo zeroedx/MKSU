@@ -19,7 +19,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
-import me.weishu.kernelsu.data.repository.isSoftRebootPreferred
+import me.weishu.kernelsu.data.repository.isSmartRebootEnabled
+import me.weishu.kernelsu.ui.component.dialog.rememberSmartReboot
 import me.weishu.kernelsu.ui.navigation3.LocalNavigator
 import me.weishu.kernelsu.ui.util.reboot
 
@@ -38,8 +39,8 @@ fun FlashScreen(
     var flashingStatus by rememberSaveable { mutableStateOf(FlashingStatus.FLASHING) }
     var actionInProgress by rememberSaveable { mutableStateOf(false) }
     val needJailbreakWarning = flashIt is FlashIt.FlashBoot && Natives.isLateLoadMode
-    // Soft reboot keeps the jailbreak and still applies modules
-    val softReboot = flashIt is FlashIt.FlashModules && isSoftRebootPreferred()
+    val showRebootOptions = rememberSmartReboot()
+    val smartReboot = flashIt is FlashIt.FlashModules && isSmartRebootEnabled()
     var flashingEnabled by rememberSaveable { mutableStateOf(!needJailbreakWarning) }
     var warningDismissed by remember { mutableStateOf(false) }
     val backEnabled = flashingStatus != FlashingStatus.FLASHING
@@ -77,18 +78,18 @@ fun FlashScreen(
         showRebootAction = showRebootAction,
         flashingStatus = flashingStatus,
         showJailbreakWarning = isWarningPending(),
-        rebootLabelRes = if (softReboot) R.string.reboot_soft else R.string.reboot,
+        rebootLabelRes = if (smartReboot) R.string.settings_soft_reboot else R.string.reboot,
         actionInProgress = actionInProgress,
     )
     val actions = FlashScreenActions(
         onBack = dropUnlessResumed { if (backEnabled) navigator.pop() },
         onSaveLog = saveLog(logContent, scope) { showMessage(it) },
         onReboot = {
-            actionInProgress = true
-            scope.launch {
-                withContext(Dispatchers.IO) {
-                    reboot(if (softReboot) "soft_reboot" else "")
-                }
+            if (smartReboot) {
+                showRebootOptions()
+            } else {
+                actionInProgress = true
+                scope.launch { withContext(Dispatchers.IO) { reboot() } }
             }
         },
         onClose = dropUnlessResumed { navigator.pop() },

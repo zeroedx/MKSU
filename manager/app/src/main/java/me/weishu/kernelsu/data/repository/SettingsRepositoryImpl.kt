@@ -21,8 +21,8 @@ import java.security.SecureRandom
 private const val SETTINGS_PREFS = "settings"
 private const val KEY_USE_SOFT_REBOOT = "soft_reboot"
 
-/** Prefer soft reboot: always in jailbreak mode, or when the setting is enabled. */
-fun isSoftRebootPreferred(): Boolean =
+/** Keep the existing preference and always offer a soft restart in late-load mode. */
+fun isSmartRebootEnabled(): Boolean =
     Natives.isLateLoadMode || ksuApp.getSharedPreferences(SETTINGS_PREFS, Context.MODE_PRIVATE)
         .getBoolean(KEY_USE_SOFT_REBOOT, false)
 
