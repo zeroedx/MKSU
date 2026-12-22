@@ -16,7 +16,6 @@
 #include "hook/syscall_hook_manager.h"
 #include "hook/tp_marker.h"
 #include "feature/sucompat.h"
-#include "hook/setuid_hook.h"
 #include "hook/syscall_hook.h"
 #include "hook/syscall_event_bridge.h"
 #if defined(__riscv)
@@ -249,7 +248,6 @@ void __init ksu_syscall_hook_manager_init(void)
     ksu_register_sys_enter();
 #endif
 
-    ksu_setuid_hook_init();
     ksu_sucompat_init();
 }
 
@@ -275,5 +273,4 @@ void __exit ksu_syscall_hook_manager_exit(void)
     ksu_syscall_hook_exit();
 
     ksu_sucompat_exit();
-    ksu_setuid_hook_exit();
 }

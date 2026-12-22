@@ -4,7 +4,7 @@
 
 enum ksu_feature_id {
     KSU_FEATURE_SU_COMPAT = 0,
-    KSU_FEATURE_KERNEL_UMOUNT = 1,
+    /* 1 is retired. Do not reuse it for persisted configurations. */
     KSU_FEATURE_SULOG = 2,
     KSU_FEATURE_ADB_ROOT = 3,
     KSU_FEATURE_SELINUX_HIDE = 4,

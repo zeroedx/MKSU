@@ -76,8 +76,6 @@
     <string name="save_log">שמור יומנים</string>
     <string name="settings_sucompat">ניתוב מחדש של su binary</string>
     <string name="settings_sucompat_summary">הפנה מחדש את /system/bin/su ל-ksud עבור אפליקציות שקיבלו הרשאת Superuser בפרופיל האפליקציה; יעיל לתהליכים חדשים בלבד.</string>
-    <string name="settings_kernel_umount">ביטול טעינת קרנל</string>
-    <string name="settings_kernel_umount_summary">התנהגות ביטול טעינה ברמת הקרנל הנשלטת על ידי MKSU</string>
     <string name="profile_flags_desc_no_new_privs">מונע הסלמת הרשאות נוספת דרך MKSU מתוך ההקשר של פרופיל root זה.</string>
     <string name="install_force_backup">גבה כתמונת מקור</string>
     <string name="install_force_backup_summary">אנא ודא שתמונת האתחול שבחרת היא תמונת המקור</string>

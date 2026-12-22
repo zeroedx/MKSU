@@ -137,8 +137,6 @@
     <string name="feature_status_managed_summary">Тази функция е управлявана от модул.</string>
     <string name="settings_sucompat">Пренасочване на su бинарния файл</string>
     <string name="settings_sucompat_summary">Позволяет приложениям с предоставени права на Superuser в профила на приложението да получат superuser shell чрез изпълнение на /system/bin/su; в сила само за нови процеси.</string>
-    <string name="settings_kernel_umount">Kernel umount</string>
-    <string name="settings_kernel_umount_summary">Поведение за umount на ниво ядро, контролирано от MKSU</string>
     <string name="processing">Обработва се…</string>
     <string name="refresh_pulling">Опънете надолу за да обновите</string>
     <string name="refresh_release">Пуснете за да обновите</string>

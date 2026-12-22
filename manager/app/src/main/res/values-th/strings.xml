@@ -134,8 +134,6 @@
     <string name="install_only_support_ko_file">รองรับเฉพาะไฟล์ .ko เท่านั้น</string>
     <string name="settings_sucompat">คำสั่ง SU แบบคลาสสิก</string>
     <string name="settings_sucompat_summary">อนุญาตให้เข้าถึงสิทธิ์รูท ผ่านทาง /system/bin/su ในกระบวนการใหม่</string>
-    <string name="settings_kernel_umount">Umount โมดูล (ระดับเคอร์เนล)</string>
-    <string name="settings_kernel_umount_summary">Unmount โมดูลจากเคอร์เนลในโปรไฟล์แอป</string>
     <string name="processing">กำลังประมวลผล…</string>
     <string name="refresh_pulling">ดึงลงเพื่อรีเฟรช</string>
     <string name="refresh_release">ปล่อยเพื่อรีเฟรช</string>

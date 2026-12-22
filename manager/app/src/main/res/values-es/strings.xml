@@ -209,8 +209,6 @@
     <string name="log_saved">Registros guardados</string>
     <string name="settings_sucompat">Redirigir binario su</string>
     <string name="settings_sucompat_summary">Permite que las aplicaciones con permiso de Superusuario en el perfil de la aplicación obtengan un shell de superusuario ejecutando /system/bin/su; efectivo solo para nuevos procesos.</string>
-    <string name="settings_kernel_umount">Desmontaje del kernel</string>
-    <string name="settings_kernel_umount_summary">Comportamiento de desmontaje a nivel de kernel controlado por MKSU</string>
     <string name="settings_selinux_hide">Ocultar modificación de SELinux</string>
     <string name="settings_selinux_hide_summary">Impide que las aplicaciones detecten modificaciones de SELinux</string>
     <string name="settings_selinux_hide_reboot_required">Reinicia para aplicar</string>

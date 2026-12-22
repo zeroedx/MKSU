@@ -66,8 +66,6 @@ class SettingsViewModel(
                 else -> 0
             }
 
-            val kernelUmountStatus = status(KEY_KERNEL_UMOUNT)
-            val isKernelUmountEnabled = repo.isKernelUmountEnabled()
             val selinuxHideStatus = status(KEY_SELINUX_HIDE)
             val isSelinuxHideEnabled = repo.isSelinuxHideEnabled()
             val sulogStatus = status(KEY_SULOG)
@@ -115,8 +113,6 @@ class SettingsViewModel(
                     isAdbRootEnabled = isAdbRootEnabled,
                     shellSuAdbOnlyStatus = shellSuAdbOnlyStatus,
                     isShellSuAdbOnlyEnabled = isShellSuAdbOnlyEnabled,
-                    kernelUmountStatus = kernelUmountStatus,
-                    isKernelUmountEnabled = isKernelUmountEnabled,
                     selinuxHideStatus = selinuxHideStatus,
                     isSelinuxHideEnabled = isSelinuxHideEnabled,
                     sulogStatus = sulogStatus,
@@ -226,15 +222,6 @@ class SettingsViewModel(
         }
     }
 
-    fun setKernelUmountEnabled(enabled: Boolean) {
-        viewModelScope.launch(Dispatchers.IO) {
-            if (repo.setKernelUmountEnabled(enabled)) {
-                repo.execKsudFeatureSave()
-                _uiState.update { it.copy(isKernelUmountEnabled = enabled) }
-            }
-        }
-    }
-
     fun setSelinuxHideEnabled(enabled: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             val status = repo.setSelinuxHideEnabled(enabled)
@@ -305,7 +292,6 @@ class SettingsViewModel(
 
     private companion object {
         const val KEY_SU_COMPAT = "su_compat"
-        const val KEY_KERNEL_UMOUNT = "kernel_umount"
         const val KEY_SELINUX_HIDE = "selinux_hide"
         const val KEY_SULOG = "sulog"
         const val KEY_ADB_ROOT = "adb_root"
@@ -313,7 +299,6 @@ class SettingsViewModel(
 
         val FEATURE_KEYS = listOf(
             KEY_SU_COMPAT,
-            KEY_KERNEL_UMOUNT,
             KEY_SELINUX_HIDE,
             KEY_SULOG,
             KEY_ADB_ROOT,

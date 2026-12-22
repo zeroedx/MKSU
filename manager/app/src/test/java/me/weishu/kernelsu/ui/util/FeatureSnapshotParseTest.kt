@@ -41,11 +41,11 @@ class FeatureSnapshotParseTest {
     @Test
     fun `missing values stay null`() {
         val snapshots = parseFeatureSnapshots(
-            features = listOf("kernel_umount"),
+            features = listOf("adb_root"),
             out = jobOutput(Triple("unsupported", null, null)),
         )
 
-        val snapshot = snapshots.getValue("kernel_umount")
+        val snapshot = snapshots.getValue("adb_root")
         assertEquals("unsupported", snapshot.status)
         assertNull(snapshot.persistedValue)
         assertNull(snapshot.currentValue)

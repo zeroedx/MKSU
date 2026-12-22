@@ -76,15 +76,6 @@ object Natives {
     external fun setSuEnabled(enabled: Boolean): Boolean
 
     /**
-     * Kernel module umount can be disabled temporarily.
-     *  0: disabled
-     *  1: enabled
-     *  negative : error
-     */
-    external fun isKernelUmountEnabled(): Boolean
-    external fun setKernelUmountEnabled(enabled: Boolean): Boolean
-
-    /**
      * SELinux hide can be disabled temporarily.
      *  0: disabled
      *  1: enabled

@@ -78,8 +78,6 @@
     <string name="confirm">Potvrdi</string>
     <string name="settings_sucompat">Preusmjeri su binarnu datoteku</string>
     <string name="settings_sucompat_summary">Preusmjeri /system/bin/su na ksud za aplikacije kojima je dodijeljeno dopuštenje Superuser u Profilu aplikacije; učinkovito samo za nove procese.</string>
-    <string name="settings_kernel_umount">Kernel umount</string>
-    <string name="settings_kernel_umount_summary">Ponašanje umount na razini kernela kontrolira MKSU</string>
     <string name="profile_flags_desc_no_new_privs">Sprječava daljnju eskalaciju privilegija putem MKSU-a unutar konteksta ovog root profila.</string>
     <string name="install_force_backup">Napravi sigurnosnu kopiju kao fabričku sliku</string>
     <string name="install_force_backup_summary">Uvjerite se da je odabrana boot slika fabrička slika</string>

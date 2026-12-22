@@ -132,12 +132,11 @@ long __nocfi ksu_hook_execveat(int orig_nr, const struct pt_regs *regs)
 
 long __nocfi ksu_hook_setresuid(int orig_nr, const struct pt_regs *regs)
 {
-    uid_t old_uid = current_uid().val;
     long ret = ksu_syscall_table[orig_nr](regs);
 
     if (ret < 0)
         return ret;
 
-    ksu_handle_setresuid(old_uid, current_uid().val);
+    ksu_handle_setresuid(current_uid().val);
     return ret;
 }

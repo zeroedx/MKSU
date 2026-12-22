@@ -8,7 +8,7 @@ use anyhow::{Result, bail};
 #[repr(u32)]
 pub enum FeatureId {
     SuCompat = 0,
-    KernelUmount = 1,
+    // Keep 1 reserved so stale feature settings are ignored.
     Sulog = 2,
     AdbRoot = 3,
     SelinuxHide = 4,
@@ -17,9 +17,8 @@ pub enum FeatureId {
 }
 
 impl FeatureId {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 5] = [
         Self::SuCompat,
-        Self::KernelUmount,
         Self::Sulog,
         Self::AdbRoot,
         Self::SelinuxHide,
@@ -29,7 +28,6 @@ impl FeatureId {
     pub const fn from_u32(id: u32) -> Option<Self> {
         match id {
             0 => Some(Self::SuCompat),
-            1 => Some(Self::KernelUmount),
             2 => Some(Self::Sulog),
             3 => Some(Self::AdbRoot),
             4 => Some(Self::SelinuxHide),
@@ -41,7 +39,6 @@ impl FeatureId {
     pub const fn name(self) -> &'static str {
         match self {
             Self::SuCompat => "su_compat",
-            Self::KernelUmount => "kernel_umount",
             Self::Sulog => "sulog",
             Self::AdbRoot => "adb_root",
             Self::SelinuxHide => "selinux_hide",
@@ -53,9 +50,6 @@ impl FeatureId {
         match self {
             Self::SuCompat => {
                 "SU Compatibility Mode - allows authorized apps to gain root via traditional 'su' command"
-            }
-            Self::KernelUmount => {
-                "Kernel Umount - controls whether kernel automatically unmounts modules when not needed"
             }
             Self::Sulog => {
                 "SU Log - streams kernel sulog events to userspace and persists them to disk"
@@ -74,7 +68,6 @@ impl FeatureId {
 pub fn parse_feature_id(name: &str) -> Result<FeatureId> {
     match name {
         "su_compat" | "0" => Ok(FeatureId::SuCompat),
-        "kernel_umount" | "1" => Ok(FeatureId::KernelUmount),
         "sulog" | "2" => Ok(FeatureId::Sulog),
         "adb_root" | "3" => Ok(FeatureId::AdbRoot),
         "selinux_hide" | "4" => Ok(FeatureId::SelinuxHide),

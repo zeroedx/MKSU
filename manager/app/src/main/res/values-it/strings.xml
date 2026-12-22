@@ -124,8 +124,6 @@
     <string name="save_log">Salva Registri</string>
     <string name="settings_sucompat">Reindirizza binario su</string>
     <string name="settings_sucompat_summary">Consente alle app con autorizzazione Superuser nel profilo app di ottenere una shell superuser eseguendo /system/bin/su; efficace solo per i nuovi processi.</string>
-    <string name="settings_kernel_umount">Umount del kernel</string>
-    <string name="settings_kernel_umount_summary">Comportamento di umount a livello di kernel controllato da MKSU</string>
     <string name="profile_flags_desc_no_new_privs">Impedisce un\'ulteriore escalation dei privilegi tramite MKSU nel contesto di questo profilo root.</string>
     <string name="install_force_backup">Esegui backup come immagine originale</string>
     <string name="install_force_backup_summary">Assicurati che l\'immagine di boot selezionata sia l\'immagine originale</string>

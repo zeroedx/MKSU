@@ -23,10 +23,6 @@ data class SettingsUiState(
     val suCompatMode: Int = 0, // 0: enable default, 1: disable until reboot, 2: disable always
     val isSuEnabled: Boolean = false,
 
-    // Kernel Umount
-    val kernelUmountStatus: String = "",
-    val isKernelUmountEnabled: Boolean = false,
-
     // SELinux Hide
     val selinuxHideStatus: String = "",
     val isSelinuxHideEnabled: Boolean = false,
@@ -62,7 +58,6 @@ data class SettingsScreenActions(
     val onOpenTheme: () -> Unit,
     val onOpenProfileTemplate: () -> Unit,
     val onSetSuCompatMode: (Int) -> Unit,
-    val onSetKernelUmountEnabled: (Boolean) -> Unit,
     val onSetSelinuxHideEnabled: (Boolean) -> Unit,
     val onSetSulogEnabled: (Boolean) -> Unit,
     val onSetAdbRootEnabled: (Boolean) -> Unit,

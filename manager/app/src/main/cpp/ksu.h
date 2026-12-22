@@ -43,11 +43,6 @@ bool set_su_enabled(bool enabled);
 
 bool is_su_enabled();
 
-// Kernel umount
-bool set_kernel_umount_enabled(bool enabled);
-
-bool is_kernel_umount_enabled();
-
 // SELinux hide
 int set_selinux_hide_enabled(bool enabled);
 

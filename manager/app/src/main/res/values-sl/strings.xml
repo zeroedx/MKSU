@@ -95,8 +95,6 @@
     <string name="save_log">Shrani Dnevnike</string>
     <string name="settings_sucompat">Preusmeri su binarno datoteko</string>
     <string name="settings_sucompat_summary">Preusmeri /system/bin/su na ksud za aplikacije z dovoljenjem Superuporabnika v profilu aplikacije; velja samo za nove procese.</string>
-    <string name="settings_kernel_umount">Jedrno odklapljanje</string>
-    <string name="settings_kernel_umount_summary">Vedenje odklapljanja na ravni jedra, ki ga nadzoruje MKSU</string>
     <string name="profile_flags_desc_no_new_privs">Prepreči nadaljnje stopnjevanje privilegijev prek MKSU znotraj konteksta tega root profila.</string>
     <string name="install_force_backup">Varnostno kopiraj kot izvorno sliko</string>
     <string name="install_force_backup_summary">Prepričajte se, da je izbrana boot slika izvorna slika</string>

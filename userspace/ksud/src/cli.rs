@@ -431,7 +431,7 @@ enum Profile {
 enum Feature {
     /// Get feature value and support status
     Get {
-        /// Feature ID or name (su_compat, kernel_umount, sulog, adb_root, selinux_hide, shell_su_adb_only)
+        /// Feature ID or name (su_compat, sulog, adb_root, selinux_hide, shell_su_adb_only)
         id: String,
         /// Read from config file
         #[arg(long, default_value_t = false)]
@@ -451,7 +451,7 @@ enum Feature {
 
     /// Check feature status (supported/unsupported/managed/forced)
     Check {
-        /// Feature ID or name (su_compat, kernel_umount, sulog, adb_root, selinux_hide, shell_su_adb_only)
+        /// Feature ID or name (su_compat, sulog, adb_root, selinux_hide, shell_su_adb_only)
         id: String,
     },
 
@@ -469,32 +469,6 @@ enum Kernel {
         /// mount point
         mnt: String,
     },
-    /// Manage umount list
-    Umount {
-        #[command(subcommand)]
-        command: UmountOp,
-    },
-    /// Notify that module is mounted
-    NotifyModuleMounted,
-}
-
-#[derive(clap::Subcommand, Debug)]
-enum UmountOp {
-    /// Add mount point to umount list
-    Add {
-        /// mount point path
-        mnt: String,
-        /// umount flags (default: 0, MNT_DETACH: 2)
-        #[arg(short, long, default_value = "0")]
-        flags: u32,
-    },
-    /// Delete mount point from umount list
-    Del {
-        /// mount point path
-        mnt: String,
-    },
-    /// Wipe all entries from umount list
-    Wipe,
 }
 
 #[derive(clap::Subcommand, Debug)]
@@ -819,15 +793,6 @@ pub fn run() -> Result<()> {
 
         Commands::Kernel { command } => match command {
             Kernel::NukeExt4Sysfs { mnt } => ksucalls::nuke_ext4_sysfs(&mnt),
-            Kernel::Umount { command } => match command {
-                UmountOp::Add { mnt, flags } => ksucalls::umount_list_add(&mnt, flags),
-                UmountOp::Del { mnt } => ksucalls::umount_list_del(&mnt),
-                UmountOp::Wipe => ksucalls::umount_list_wipe(),
-            },
-            Kernel::NotifyModuleMounted => {
-                ksucalls::report_module_mounted();
-                Ok(())
-            }
         },
         Commands::Initrc { command } => match command {
             Initrc::Refresh => regenerate_preinit(),
