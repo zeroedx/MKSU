@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -39,7 +40,9 @@ internal fun ModuleUninstallDialog(
 ) {
     var scanning by remember(moduleId) { mutableStateOf(true) }
     var entries by remember(moduleId) { mutableStateOf<List<String>?>(null) }
-    var selected by remember(moduleId) { mutableStateOf(emptySet<String>()) }
+    // Keep exclusions across recreation even if a fresh scan returns updated tokens.
+    var excluded by rememberSaveable(moduleId) { mutableStateOf(arrayListOf<String>()) }
+    val selected = entries.orEmpty().filterNot { it.substringBefore(':') in excluded }
     LaunchedEffect(moduleId) {
         entries = withContext(Dispatchers.IO) {
             runCatching { moduleCleanupCandidates(moduleId) }.getOrNull()
@@ -65,36 +68,43 @@ internal fun ModuleUninstallDialog(
                         !entries.isNullOrEmpty() -> {
                             Text(stringResource(R.string.module_cleanup_hint))
                             for (token in entries.orEmpty()) {
+                                val path = token.substringBefore(':')
                                 CheckboxPreference(
-                                    title = token.substringBefore(':'),
+                                    title = path,
                                     summary = stringResource(
                                         if (token.endsWith(":install")) R.string.module_cleanup_added
                                         else R.string.module_cleanup_id_match
                                     ),
                                     insideMargin = PaddingValues(vertical = 8.dp),
                                     checkboxLocation = CheckboxLocation.End,
-                                    checked = token in selected,
+                                    checked = path !in excluded,
                                     onCheckedChange = { checked ->
-                                        selected = if (checked) selected + token else selected - token
+                                        excluded = ArrayList(excluded).apply {
+                                            if (checked) remove(path) else if (path !in this) add(path)
+                                        }
                                     },
                                 )
                             }
                         }
                     }
                 }
+                if (!entries.isNullOrEmpty()) {
+                    Text(stringResource(R.string.module_cleanup_count, selected.size, entries.orEmpty().size))
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     GlassDialogButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
                         Text(stringResource(android.R.string.cancel), style = MiuixTheme.textStyles.button)
                     }
                     GlassDialogButton(
-                        onClick = { onConfirm(selected.toList()) },
+                        enabled = !scanning,
+                        onClick = { onConfirm(selected) },
                         role = GlassDialogButtonRole.Primary,
                         modifier = Modifier.weight(1f),
                     ) {
                         val label = when {
                             selected.isNotEmpty() -> R.string.module_cleanup_confirm
-                            scanning -> R.string.module_cleanup_skip
-                            else -> R.string.uninstall
+                            scanning || entries?.isEmpty() == true -> R.string.uninstall
+                            else -> R.string.module_cleanup_skip
                         }
                         Text(stringResource(label), style = MiuixTheme.textStyles.button)
                     }
