@@ -27,6 +27,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.data.model.Module
+import me.weishu.kernelsu.data.model.ModuleSort
 import me.weishu.kernelsu.data.model.ModuleUpdateInfo
 import me.weishu.kernelsu.data.repository.ModuleRepository
 import me.weishu.kernelsu.data.repository.ModuleRepositoryImpl
@@ -502,8 +503,7 @@ class ModuleRestorationTest {
                 repo = repo,
                 settingsRepo = object : SettingsRepository by SettingsRepositoryImpl() {
                     override var checkModuleUpdate = checkModuleUpdates
-                    override var moduleSortActionFirst = false
-                    override var moduleSortEnabledFirst = sortEnabledFirst
+                    override var moduleSort = if (sortEnabledFirst) ModuleSort.ENABLED else ModuleSort.NAME_ASC
                 },
                 listDispatcher = listDispatcher,
                 elapsedRealtime = elapsedRealtime,

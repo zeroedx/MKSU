@@ -146,12 +146,7 @@ fun ModulePager(
             viewModel.dismissConfirmRequest()
         },
         onOpenRepo = { navigator.push(Route.ModuleRepo) },
-        onToggleSortActionFirst = {
-            viewModel.toggleSortActionFirst()
-        },
-        onToggleSortEnabledFirst = {
-            viewModel.toggleSortEnabledFirst()
-        },
+        onToggleSort = viewModel::toggleSort,
         onOpenWebUi = { module ->
             webUILauncher.launch(
                 Intent(context, WebUIActivity::class.java)

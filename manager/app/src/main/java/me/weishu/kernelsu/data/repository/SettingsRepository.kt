@@ -1,5 +1,6 @@
 package me.weishu.kernelsu.data.repository
 
+import me.weishu.kernelsu.data.model.ModuleSort
 import me.weishu.kernelsu.ui.util.FeatureSnapshot
 
 interface SettingsRepository {
@@ -16,8 +17,7 @@ interface SettingsRepository {
     var pageScale: Float
     var moduleDescriptionMaxLines: Int
     var enableWebDebugging: Boolean
-    var moduleSortEnabledFirst: Boolean
-    var moduleSortActionFirst: Boolean
+    var moduleSort: ModuleSort
     var predictiveBackAnimation: String
 
     /** Name of the [me.weishu.kernelsu.ui.screen.modulerepo.RepoSort] entry. */

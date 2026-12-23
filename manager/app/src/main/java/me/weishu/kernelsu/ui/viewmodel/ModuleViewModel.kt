@@ -29,6 +29,7 @@ import kotlinx.coroutines.withContext
 import me.weishu.kernelsu.Natives
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.Module
+import me.weishu.kernelsu.data.model.ModuleSort
 import me.weishu.kernelsu.data.model.ModuleUpdateInfo
 import me.weishu.kernelsu.data.registry.UpdateVerification
 import me.weishu.kernelsu.data.repository.ModuleRepoRepository
@@ -45,10 +46,9 @@ import me.weishu.kernelsu.ui.screen.module.ModuleEffect
 import me.weishu.kernelsu.ui.screen.module.ModuleUiState
 import me.weishu.kernelsu.ui.util.PinyinUtil
 import me.weishu.kernelsu.ui.util.hasMagisk
+import me.weishu.kernelsu.ui.util.readModuleSizes
 import me.weishu.kernelsu.ui.util.readBody
 import okhttp3.Request
-import java.text.Collator
-import java.util.Locale
 import kotlin.time.Duration.Companion.milliseconds
 import me.weishu.kernelsu.ui.util.toggleModule as toggleModuleUtil
 import me.weishu.kernelsu.ui.util.undoUninstallModule as undoUninstallModuleUtil
@@ -130,13 +130,8 @@ class ModuleViewModel(
         viewModelScope.launch { publishModuleList() }
     }
 
-    fun toggleSortActionFirst() {
-        settingsRepo.moduleSortActionFirst = !settingsRepo.moduleSortActionFirst
-        initializePreferences()
-    }
-
-    fun toggleSortEnabledFirst() {
-        settingsRepo.moduleSortEnabledFirst = !settingsRepo.moduleSortEnabledFirst
+    fun toggleSort(sort: ModuleSort) {
+        settingsRepo.moduleSort = settingsRepo.moduleSort.toggle(sort)
         initializePreferences()
     }
 
@@ -210,7 +205,7 @@ class ModuleViewModel(
 
     private fun searchModules(modules: List<Module>, text: String, state: ModuleUiState): List<Module> {
         val matches = filterModules(modules, text)
-        return if (matches.size > 1) matches.sortedWith(moduleComparator(state)) else matches
+        return if (matches.size > 1) matches.sortedWith(state.sort.comparator(state.sizes)) else matches
     }
 
     private suspend fun publishModuleList(
@@ -221,11 +216,9 @@ class ModuleViewModel(
         val state = _uiState.value
         val preferences = state.copy(
             checkModuleUpdate = settingsRepo.checkModuleUpdate,
-            sortEnabledFirst = settingsRepo.moduleSortEnabledFirst,
-            sortActionFirst = settingsRepo.moduleSortActionFirst,
+            sort = settingsRepo.moduleSort,
         )
-        val sortChanged = preferences.sortEnabledFirst != state.sortEnabledFirst ||
-                preferences.sortActionFirst != state.sortActionFirst
+        val sortChanged = preferences.sort != state.sort
         if (modules == null && !sortChanged) {
             if (preferences.checkModuleUpdate != state.checkModuleUpdate) {
                 _uiState.update { it.copy(checkModuleUpdate = preferences.checkModuleUpdate) }
@@ -235,10 +228,15 @@ class ModuleViewModel(
 
         val newModules = modules ?: state.modules
         val searchText = appliedSearchText
-        val shouldSort = sortChanged || resort || state.moduleList.isEmpty()
+        val sizes = when {
+            !preferences.sort.bySize -> emptyMap()
+            modules == null && state.sort.bySize -> state.sizes
+            else -> withContext(Dispatchers.IO) { readModuleSizes(newModules.map { it.id }) }
+        }
+        val shouldSort = sortChanged || resort || state.moduleList.isEmpty() || sizes != state.sizes
         val (orderedModules, searchResults) = withContext(listDispatcher) {
             val ordered = if (shouldSort) {
-                newModules.sortedWith(moduleComparator(preferences))
+                newModules.sortedWith(preferences.sort.comparator(sizes))
             } else {
                 preserveModuleOrder(state.moduleList, newModules)
             }
@@ -259,8 +257,8 @@ class ModuleViewModel(
                 updateInfo = updateInfo,
                 moduleIcons = moduleIcons ?: it.moduleIcons,
                 checkModuleUpdate = preferences.checkModuleUpdate,
-                sortEnabledFirst = preferences.sortEnabledFirst,
-                sortActionFirst = preferences.sortActionFirst,
+                sort = preferences.sort,
+                sizes = sizes,
             )
             // Clearing the search while computing the list must leave the results empty.
             if (appliedSearchText == searchText) updated.withSearchResults(searchText, searchResults) else updated
@@ -282,28 +280,6 @@ class ModuleViewModel(
             searchResults = results,
             searchStatus = searchStatus.copy(resultStatus = searchResultStatusFor(text, results.isEmpty())),
         )
-    }
-
-    private fun moduleComparator(state: ModuleUiState): Comparator<Module> {
-        return compareBy<Module>(
-            {
-                val executable = it.hasWebUi || it.hasActionScript
-                when {
-                    it.metamodule && it.enabled -> 0
-                    state.sortEnabledFirst && state.sortActionFirst -> when {
-                        it.enabled && executable -> 1
-                        it.enabled -> 2
-                        executable -> 3
-                        else -> 4
-                    }
-
-                    state.sortEnabledFirst && !state.sortActionFirst -> if (it.enabled) 1 else 2
-                    !state.sortEnabledFirst && state.sortActionFirst -> if (executable) 1 else 2
-                    else -> 1
-                }
-            },
-            { if (state.sortActionFirst) !(it.hasWebUi || it.hasActionScript) else 0 },
-        ).thenBy(Collator.getInstance(Locale.getDefault()), Module::id)
     }
 
     private suspend fun loadModuleList(resort: Boolean): Boolean {

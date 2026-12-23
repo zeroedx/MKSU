@@ -85,6 +85,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import me.weishu.kernelsu.R
 import me.weishu.kernelsu.data.model.Module
+import me.weishu.kernelsu.data.model.ModuleSort
 import me.weishu.kernelsu.data.model.ModuleUpdateInfo
 import me.weishu.kernelsu.data.repository.isSmartRebootEnabled
 import me.weishu.kernelsu.ui.component.dialog.rememberSmartReboot
@@ -331,22 +332,26 @@ fun ModulePagerMiuix(
                                 icon = MiuixIcons.Symbol.Sort1.toImageVector(),
                                 contentDescription = stringResource(R.string.menu_sort),
                             ) { dismiss ->
-                                GlassPopupItem(
-                                    text = stringResource(R.string.module_sort_action_first),
-                                    selected = uiState.sortActionFirst,
-                                    onClick = {
-                                        actions.onToggleSortActionFirst()
-                                        dismiss()
-                                    },
-                                )
-                                GlassPopupItem(
-                                    text = stringResource(R.string.module_sort_enabled_first),
-                                    selected = uiState.sortEnabledFirst,
-                                    onClick = {
-                                        actions.onToggleSortEnabledFirst()
-                                        dismiss()
-                                    },
-                                )
+                                for (sort in ModuleSort.entries) {
+                                    val label = when (sort) {
+                                        ModuleSort.NAME_ASC -> R.string.module_sort_a_to_z
+                                        ModuleSort.NAME_DESC -> R.string.module_sort_z_to_a
+                                        ModuleSort.SIZE_ASC -> R.string.module_size_low_to_high
+                                        ModuleSort.SIZE_DESC -> R.string.module_size_high_to_low
+                                        ModuleSort.ENABLED -> R.string.module_sort_enabled_first
+                                        ModuleSort.ACTION -> R.string.module_sort_action_first
+                                        ModuleSort.WEB_UI -> R.string.module_sort_webui_first
+                                        ModuleSort.ID -> continue
+                                    }
+                                    GlassPopupItem(
+                                        text = stringResource(label),
+                                        selected = uiState.sort == sort,
+                                        onClick = {
+                                            actions.onToggleSort(sort)
+                                            dismiss()
+                                        },
+                                    )
+                                }
                             }
                         }
                     },
@@ -438,8 +443,7 @@ fun ModulePagerMiuix(
                     val latestRefreshing = rememberUpdatedState(uiState.isRefreshing)
                     ScrollToTopOnChange(
                         listState,
-                        uiState.sortEnabledFirst,
-                        uiState.sortActionFirst,
+                        uiState.sort,
                         refreshTick.intValue,
                         isBusy = { latestRefreshing.value },
                     ) { latestModules.value }

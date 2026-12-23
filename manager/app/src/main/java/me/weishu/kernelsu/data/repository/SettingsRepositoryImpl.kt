@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.core.content.edit
 import com.topjohnwu.superuser.ShellUtils
 import me.weishu.kernelsu.Natives
+import me.weishu.kernelsu.data.model.ModuleSort
 import me.weishu.kernelsu.ksuApp
 import me.weishu.kernelsu.magica.BootCompletedReceiver
 import me.weishu.kernelsu.ui.screen.modulerepo.RepoSort
@@ -89,13 +90,17 @@ class SettingsRepositoryImpl : SettingsRepository {
         get() = prefs.getBoolean("enable_web_debugging", false)
         set(value) = prefs.edit { putBoolean("enable_web_debugging", value) }
 
-    override var moduleSortEnabledFirst: Boolean
-        get() = prefs.getBoolean("module_sort_enabled_first", false)
-        set(value) = prefs.edit { putBoolean("module_sort_enabled_first", value) }
-
-    override var moduleSortActionFirst: Boolean
-        get() = prefs.getBoolean("module_sort_action_first", false)
-        set(value) = prefs.edit { putBoolean("module_sort_action_first", value) }
+    override var moduleSort: ModuleSort
+        get() = ModuleSort.fromStored(
+            prefs.getString("module_sort", null),
+            prefs.getBoolean("module_sort_enabled_first", false),
+            prefs.getBoolean("module_sort_action_first", false),
+        )
+        set(value) = prefs.edit {
+            putString("module_sort", value.name)
+            remove("module_sort_enabled_first")
+            remove("module_sort_action_first")
+        }
 
     override var predictiveBackAnimation: String
         get() = prefs.getString("predictive_back_animation", "default") ?: "default"
