@@ -8,12 +8,10 @@ enum class ModuleSort {
 
     companion object {
         fun comparator(priorities: Set<ModuleSort>): Comparator<Module> {
-            // Priorities only reorder modules within the same initial.
-            return compareBy<Module> { it.name.firstOrNull()?.lowercaseChar() }
-                .thenByDescending { WEB_UI in priorities && it.hasWebUi }
+            return compareByDescending<Module> { WEB_UI in priorities && it.hasWebUi }
                 .thenByDescending { ACTION in priorities && it.hasActionScript }
-                .thenByDescending { ENABLED in priorities && it.enabled }
                 .thenBy { it.name.lowercase() }
+                .thenByDescending { ENABLED in priorities && it.enabled }
                 .thenBy { it.id }
         }
 

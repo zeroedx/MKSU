@@ -22,19 +22,39 @@ class ModuleSortTest {
     }
 
     @Test
-    fun prioritiesNeverCrossInitials() {
+    fun prioritiesApplyAcrossInitials() {
         val result = listOf(beta, alpha, atlas).sortedWith(ModuleSort.comparator(all))
-        assertEquals(listOf(atlas, alpha, beta), result)
+        assertEquals(listOf(beta, atlas, alpha), result)
     }
 
     @Test
-    fun webUiThenActionThenEnabledThenName() {
+    fun webUiOutranksActionAndNamesOrderEachGroup() {
+        val web = atlas.copy(id = "d", name = "Zulu")
+        val action = alpha.copy(id = "e", name = "Able", hasActionScript = true)
+        val input = listOf(alpha, action, web, beta, atlas)
+        val sort = ModuleSort.comparator(setOf(ModuleSort.ACTION, ModuleSort.WEB_UI))
+        assertEquals(listOf(beta, atlas, web, action, alpha), input.sortedWith(sort))
+    }
+
+    @Test
+    fun webUiThenActionThenNameThenEnabled() {
         val both = atlas.copy(id = "d", hasActionScript = true, enabled = false)
         val action = alpha.copy(id = "e", hasActionScript = true, enabled = false)
         val disabled = alpha.copy(id = "f", name = "Aardvark", enabled = false)
         val input = listOf(disabled, alpha, atlas, action, both)
-        assertEquals(listOf(both, atlas, action, alpha, disabled), input.sortedWith(ModuleSort.comparator(all)))
+        assertEquals(listOf(both, atlas, action, disabled, alpha), input.sortedWith(ModuleSort.comparator(all)))
         assertEquals(action, listOf(atlas, action).sortedWith(ModuleSort.comparator(setOf(ModuleSort.ACTION))).first())
+    }
+
+    @Test
+    fun enabledBreaksOnlyMatchingNamesBeforeId() {
+        val disabled = alpha.copy(id = "a", enabled = false)
+        val enabled = alpha.copy(id = "z", name = "Alpha")
+        val earlier = disabled.copy(id = "b", name = "Aardvark")
+        val input = listOf(disabled, enabled, earlier)
+        assertEquals(listOf(earlier, enabled, disabled), input.sortedWith(ModuleSort.comparator(all)))
+        val withoutEnabled = ModuleSort.comparator(all - ModuleSort.ENABLED)
+        assertEquals(listOf(earlier, disabled, enabled), input.sortedWith(withoutEnabled))
     }
 
     @Test
