@@ -852,7 +852,14 @@ pub fn install_module(zip: &str) -> Result<()> {
         "Module installation is disabled in safe mode"
     );
 
+    let before =
+        module_cleanup::before_install().inspect_err(|e| warn!("Skipping install tracking: {e:#}"));
     let module_id = install_module_to_system(zip).inspect_err(|e| println!("- Error: {e}"))?;
+    if let Ok(paths) = before
+        && let Err(e) = module_cleanup::after_install(&module_id, &paths)
+    {
+        warn!("Could not record new paths for {module_id}: {e:#}");
+    }
     if let Err(e) = regenerate_preinit() {
         warn!("regenerate preinit failed: {e:#}");
     }

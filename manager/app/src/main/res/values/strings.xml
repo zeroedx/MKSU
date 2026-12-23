@@ -91,7 +91,9 @@
     <string name="about">About</string>
     <string name="module_cleanup_scanning">Checking for matching files…</string>
     <string name="module_cleanup_unavailable">Could not scan for leftovers. Standard uninstall is still available.</string>
-    <string name="module_cleanup_hint">Possible leftovers matched by module ID. Select only paths belonging to this module. Selected folders and their contents will be deleted on restart. Undoing the uninstall cancels cleanup.</string>
+    <string name="module_cleanup_hint">Select only items belonging to this module. Other apps may have created files during installation. Restarting deletes selected files and entire folders. Undoing the uninstall cancels cleanup.</string>
+    <string name="module_cleanup_added">Created during installation or update</string>
+    <string name="module_cleanup_id_match">Matches module ID</string>
     <string name="module_cleanup_confirm">Uninstall and clean</string>
     <string name="module_cleanup_skip">Uninstall only</string>
     <string name="module_uninstall_confirm">Are you sure you want to uninstall module %s?</string>

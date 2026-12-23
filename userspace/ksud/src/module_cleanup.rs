@@ -3,7 +3,7 @@
 use crate::{defs, module::validate_module_id};
 use anyhow::{Result, ensure};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     fs,
     io::Write,
     os::unix::fs::MetadataExt,
@@ -39,6 +39,15 @@ const SHARED: &[&str] = &[
     "initrc.d",
     "modules.img",
     "magisk.db",
+];
+
+const STAGES: &[&str] = &[
+    "post-fs-data",
+    "post-mount",
+    "service",
+    "boot-completed",
+    "emulated-soft-reboot",
+    "initrc",
 ];
 
 fn snapshot(path: &Path, mounts: &str) -> Option<String> {
@@ -84,14 +93,7 @@ fn scan(id: &str, adb: &Path, tmp: &Path, mounts: &str) -> Result<BTreeMap<Strin
             add(dir.join(format!("{id}{suffix}")));
         }
     }
-    for stage in [
-        "post-fs-data",
-        "post-mount",
-        "service",
-        "boot-completed",
-        "emulated-soft-reboot",
-        "initrc",
-    ] {
+    for &stage in STAGES {
         let ext = if stage == "initrc" { "rc" } else { "sh" };
         let path = adb.join(format!("{stage}.d/{id}.{ext}"));
         if path.is_file() {
@@ -101,13 +103,153 @@ fn scan(id: &str, adb: &Path, tmp: &Path, mounts: &str) -> Result<BTreeMap<Strin
     Ok(found)
 }
 
-fn candidates(id: &str) -> Result<BTreeMap<String, PathBuf>> {
-    scan(
-        id,
+// Never descend into existing app data. Include symlinks in the baseline so
+// replacing one during install cannot turn an old path into a new candidate.
+fn inventory(adb: &Path, tmp: &Path) -> Result<BTreeSet<PathBuf>> {
+    let mut paths = BTreeSet::new();
+    let stages = STAGES.iter().map(|stage| adb.join(format!("{stage}.d")));
+    for dir in [adb.to_owned(), tmp.to_owned()].into_iter().chain(stages) {
+        match fs::symlink_metadata(&dir) {
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(e) => return Err(e.into()),
+            Ok(meta) => ensure!(
+                meta.is_dir() && dir.canonicalize()? == dir,
+                "Unexpected scan root"
+            ),
+        }
+        for entry in fs::read_dir(dir)? {
+            paths.insert(entry?.path());
+            ensure!(paths.len() <= 8192, "Too many entries to track safely");
+        }
+    }
+    Ok(paths)
+}
+
+fn eligible(path: &Path, adb: &Path, tmp: &Path) -> bool {
+    let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+        return false;
+    };
+    if name.starts_with('.')
+        || name.trim() != name
+        || !name
+            .chars()
+            .all(|c| c.is_alphanumeric() || " ._-".contains(c))
+    {
+        return false;
+    }
+    if path.parent() == Some(adb) || path.parent() == Some(tmp) {
+        return !SHARED
+            .iter()
+            .any(|shared| name.eq_ignore_ascii_case(shared))
+            && !path
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("d"));
+    }
+    STAGES.iter().any(|stage| {
+        let ext = if *stage == "initrc" { "rc" } else { "sh" };
+        path.parent() == Some(adb.join(format!("{stage}.d")).as_path())
+            && path.extension().is_some_and(|e| e == ext)
+            && path.is_file()
+    })
+}
+
+const TRACK_LIMIT: usize = 128;
+const RECORD_LIMIT: u64 = 65536;
+
+fn history_path(id: &str) -> PathBuf {
+    Path::new(defs::MODULE_CONFIG_DIR)
+        .join(id)
+        .join(".install-paths")
+}
+
+// Keep device and inode across normal edits. Approval still checks ctime.
+fn identity(token: &str) -> &str {
+    token.rsplitn(3, ':').last().unwrap_or_default()
+}
+
+fn tracked(history: &Path, adb: &Path, tmp: &Path, mounts: &str) -> BTreeMap<String, PathBuf> {
+    let mut result = BTreeMap::new();
+    if !history.canonicalize().is_ok_and(|p| p == history) {
+        return result;
+    }
+    let data = read_small(history, RECORD_LIMIT).unwrap_or_default();
+    for line in data.lines().take(TRACK_LIMIT) {
+        let Some((name, _)) = line.split_once(':') else {
+            continue;
+        };
+        let path = Path::new(name);
+        if eligible(path, adb, tmp)
+            && let Some(token) = snapshot(path, mounts)
+            && identity(&token) == line
+        {
+            result.insert(token, path.to_owned());
+        }
+    }
+    result
+}
+
+fn record(
+    before: &BTreeSet<PathBuf>,
+    history: &Path,
+    adb: &Path,
+    tmp: &Path,
+    mounts: &str,
+) -> Result<()> {
+    ensure!(!mounts.is_empty(), "Mount information unavailable");
+    let after = inventory(adb, tmp)?;
+    let mut records = tracked(history, adb, tmp, mounts);
+    for path in after.difference(before) {
+        if records.len() >= TRACK_LIMIT {
+            break;
+        }
+        if eligible(path, adb, tmp)
+            && let Some(token) = snapshot(path, mounts)
+        {
+            records.insert(token, path.clone());
+        }
+    }
+    if records.is_empty() && !history.exists() {
+        return Ok(());
+    }
+    let parent = history.parent().expect("module config directory");
+    fs::create_dir_all(parent)?;
+    ensure!(
+        parent.canonicalize()? == parent,
+        "Unexpected config directory"
+    );
+    let mut output = NamedTempFile::new_in(parent)?;
+    for token in records.keys() {
+        writeln!(output, "{}", identity(token))?;
+    }
+    output.persist(history)?;
+    Ok(())
+}
+
+pub fn before_install() -> Result<BTreeSet<PathBuf>> {
+    inventory(Path::new(defs::ADB_DIR), Path::new("/data/local/tmp"))
+}
+
+pub fn after_install(id: &str, before: &BTreeSet<PathBuf>) -> Result<()> {
+    validate_module_id(id)?;
+    record(
+        before,
+        &history_path(id),
         Path::new(defs::ADB_DIR),
         Path::new("/data/local/tmp"),
         &fs::read_to_string("/proc/self/mountinfo")?,
     )
+}
+
+fn candidates(id: &str) -> Result<BTreeMap<String, PathBuf>> {
+    let adb = Path::new(defs::ADB_DIR);
+    let tmp = Path::new("/data/local/tmp");
+    let mounts = fs::read_to_string("/proc/self/mountinfo")?;
+    let mut found = scan(id, adb, tmp, &mounts)?;
+    for (token, path) in tracked(&history_path(id), adb, tmp, &mounts) {
+        found.remove(&token);
+        found.insert(format!("{token}:install"), path);
+    }
+    Ok(found)
 }
 
 pub fn list(id: &str) -> Result<()> {
@@ -195,7 +337,7 @@ fn approved(module: &Path, plan: &Path) -> Vec<String> {
     if key.is_empty() || !plan.canonicalize().is_ok_and(|p| p == plan) {
         return Vec::new();
     }
-    let data = read_small(plan, 16384).unwrap_or_default();
+    let data = read_small(plan, RECORD_LIMIT).unwrap_or_default();
     let mut lines = data.lines();
     if lines.next() != Some(&key) {
         return Vec::new();
@@ -312,6 +454,70 @@ mod tests {
         fs::write(&file, "new")?;
         remove_selected(&selected, &list()?);
         assert_eq!(fs::read_to_string(file)?, "new");
+        Ok(())
+    }
+
+    #[test]
+    fn records_additions_across_updates_without_claiming_existing_files() -> Result<()> {
+        let temp = tempfile::tempdir()?;
+        let root = temp.path().canonicalize()?;
+        let adb = root.join("adb");
+        let scratch = root.join("tmp");
+        let history = root.join("config/history");
+        let mounts = "1 0 0:1 / / rw";
+        fs::create_dir_all(adb.join("existing"))?;
+        fs::create_dir(&scratch)?;
+        fs::write(adb.join("old.json"), "old")?;
+        let before = inventory(&adb, &scratch)?;
+        fs::write(adb.join("old.json"), "modified")?;
+        fs::write(adb.join("existing/new"), "")?;
+        fs::create_dir(adb.join("different name"))?;
+        fs::create_dir(adb.join("service.d"))?;
+        fs::write(adb.join("service.d/start-helper.sh"), "")?;
+        fs::write(adb.join("service.d/not-a-script"), "")?;
+        fs::create_dir(adb.join("ksu"))?;
+        symlink(adb.join("old.json"), scratch.join("link"))?;
+        record(&before, &history, &adb, &scratch, mounts)?;
+        let entries = || tracked(&history, &adb, &scratch, mounts);
+        assert_eq!(entries().len(), 2);
+        let before_update = inventory(&adb, &scratch)?;
+        fs::write(scratch.join("custom.conf"), "test")?;
+        record(&before_update, &history, &adb, &scratch, mounts)?;
+        let new = entries();
+        assert_eq!(new.len(), 3);
+        assert!(new.values().any(|p| p == &adb.join("different name")));
+        assert!(
+            new.values()
+                .any(|p| p == &adb.join("service.d/start-helper.sh"))
+        );
+        fs::rename(scratch.join("custom.conf"), scratch.join("backup"))?;
+        fs::write(scratch.join("custom.conf"), "replacement")?;
+        assert_eq!(entries().len(), 2);
+        Ok(())
+    }
+
+    #[test]
+    fn invalid_history_cannot_expand_scan_scope() -> Result<()> {
+        let temp = tempfile::tempdir()?;
+        let root = temp.path().canonicalize()?;
+        let history = root.join("history");
+        let adb = root.join("adb");
+        fs::create_dir_all(adb.join("ksu"))?;
+        let paths = [
+            root.join("outside"),
+            adb.join("ksu"),
+            adb.join("ksu/secret"),
+        ];
+        fs::write(&paths[0], "")?;
+        fs::write(&paths[2], "")?;
+        let mut file = fs::File::create(&history)?;
+        for path in &paths {
+            writeln!(file, "{}", identity(&snapshot(path, "").unwrap()))?;
+        }
+        assert_eq!(
+            tracked(&history, &adb, &root.join("tmp"), "1 0 0:1 / / rw"),
+            BTreeMap::new()
+        );
         Ok(())
     }
 }

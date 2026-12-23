@@ -67,6 +67,10 @@ internal fun ModuleUninstallDialog(
                             for (token in entries.orEmpty()) {
                                 CheckboxPreference(
                                     title = token.substringBefore(':'),
+                                    summary = stringResource(
+                                        if (token.endsWith(":install")) R.string.module_cleanup_added
+                                        else R.string.module_cleanup_id_match
+                                    ),
                                     insideMargin = PaddingValues(vertical = 8.dp),
                                     checkboxLocation = CheckboxLocation.End,
                                     checked = token in selected,
