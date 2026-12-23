@@ -82,7 +82,7 @@ data class ModuleActions(
     val onToggleSortEnabledFirst: () -> Unit,
     val onOpenWebUi: (Module) -> Unit,
     val onToggleModule: (Module) -> Unit,
-    val onUninstallModule: (Module) -> Unit,
+    val onUninstallModule: (Module, List<String>) -> Unit,
     val onUndoUninstallModule: (Module) -> Unit,
     val onOpenFlash: (List<Uri>) -> Unit,
     val onExecuteModuleAction: (Module) -> Unit,

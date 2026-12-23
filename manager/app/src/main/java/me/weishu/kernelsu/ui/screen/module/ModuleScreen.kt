@@ -163,8 +163,8 @@ fun ModulePager(
         onToggleModule = { module ->
             viewModel.toggleModule(module)
         },
-        onUninstallModule = { module ->
-            viewModel.uninstallModule(module)
+        onUninstallModule = { module, cleanup ->
+            viewModel.uninstallModule(module, cleanup)
         },
         onUndoUninstallModule = { module ->
             viewModel.undoUninstallModule(module)

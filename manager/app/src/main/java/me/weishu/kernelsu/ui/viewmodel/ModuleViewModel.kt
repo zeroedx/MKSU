@@ -484,12 +484,12 @@ class ModuleViewModel(
         }
     }
 
-    fun uninstallModule(module: Module) {
+    fun uninstallModule(module: Module, cleanup: List<String> = emptyList()) {
         dismissConfirmRequest()
         viewModelScope.launch {
             val res = ksuApp.resources
             val success = withContext(Dispatchers.IO) {
-                uninstallModuleUtil(module.id)
+                uninstallModuleUtil(module.id, cleanup)
             }
             if (success) {
                 fetchModuleList(updateCheck = UpdateCheck.Await, resort = false)

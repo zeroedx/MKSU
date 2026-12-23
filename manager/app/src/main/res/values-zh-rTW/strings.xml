@@ -36,6 +36,11 @@
     <string name="reboot_download">重新啟動至 Download</string>
     <string name="reboot_edl">重新啟動至 EDL</string>
     <string name="about">關於</string>
+    <string name="module_cleanup_scanning">正在檢查可能的殘留…</string>
+    <string name="module_cleanup_unavailable">無法檢查殘留，仍可正常解除安裝。</string>
+    <string name="module_cleanup_hint">以下路徑與模組 ID 同名，請僅勾選屬於此模組的項目。重新啟動時會刪除所選檔案或整個目錄，復原解除安裝會取消清理。</string>
+    <string name="module_cleanup_confirm">解除安裝並清理</string>
+    <string name="module_cleanup_skip">僅解除安裝</string>
     <string name="module_uninstall_confirm">你是否要解除安裝「%s」模組？</string>
     <string name="module_uninstall_success">「%s」已解除安裝</string>
     <string name="module_uninstall_failed">無法解除安裝：%s</string>

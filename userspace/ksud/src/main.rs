@@ -41,6 +41,8 @@ mod metamodule;
 #[cfg(target_os = "android")]
 mod module;
 #[cfg(target_os = "android")]
+mod module_cleanup;
+#[cfg(target_os = "android")]
 mod module_config;
 #[cfg(target_os = "android")]
 mod preinit;

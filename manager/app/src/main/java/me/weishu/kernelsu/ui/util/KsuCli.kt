@@ -258,8 +258,19 @@ fun undoUninstallModule(id: String): Boolean {
     return result
 }
 
-fun uninstallModule(id: String): Boolean {
-    val cmd = "module uninstall $id"
+internal fun moduleCleanupCandidates(id: String): List<String>? {
+    val result = getRootShell().newJob()
+        .add("${getKsuDaemonPath()} module cleanup-candidates ${id.shellQuote()}")
+        .to(ArrayList<String>(), null).exec()
+    if (!result.isSuccess) return null
+    return result.out.filter { it.startsWith("/data/") && ':' in it }
+}
+
+fun uninstallModule(id: String, cleanup: List<String> = emptyList()): Boolean {
+    val cmd = buildString {
+        append("module uninstall ${id.shellQuote()}")
+        cleanup.forEach { append(" --cleanup ${it.shellQuote()}") }
+    }
     val result = execKsud(cmd, true)
     Log.i(TAG, "uninstall module $id result: $result")
     return result

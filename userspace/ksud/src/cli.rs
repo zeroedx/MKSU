@@ -294,10 +294,16 @@ enum Module {
         id: String,
     },
 
+    /// List potential leftover paths and their identity tokens
+    CleanupCandidates { id: String },
+
     /// Uninstall module <id>
     Uninstall {
         /// module id
         id: String,
+        /// Explicitly selected tokens returned by cleanup-candidates
+        #[arg(long)]
+        cleanup: Vec<String>,
     },
 
     /// enable module <id>
@@ -517,7 +523,8 @@ pub fn run() -> Result<()> {
             match command {
                 Module::Install { zip } => module::install_module(&zip),
                 Module::UndoUninstall { id } => module::undo_uninstall_module(&id),
-                Module::Uninstall { id } => module::uninstall_module(&id),
+                Module::CleanupCandidates { id } => crate::module_cleanup::list(&id),
+                Module::Uninstall { id, cleanup } => module::uninstall_module(&id, &cleanup),
                 Module::Enable { id } => module::enable_module(&id),
                 Module::Disable { id } => module::disable_module(&id),
                 Module::Action { id } => module::run_action(&id),

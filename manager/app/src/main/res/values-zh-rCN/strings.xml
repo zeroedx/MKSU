@@ -76,6 +76,11 @@
     <string name="reboot_download">重启到 Download</string>
     <string name="reboot_edl">重启到 EDL</string>
     <string name="about">关于</string>
+    <string name="module_cleanup_scanning">正在检测可能的残留…</string>
+    <string name="module_cleanup_unavailable">残留检测失败，仍可正常卸载。</string>
+    <string name="module_cleanup_hint">以下路径与模块 ID 同名，请仅勾选属于该模块的项目。重启时会删除所选文件或整个目录，撤销卸载会取消清理。</string>
+    <string name="module_cleanup_confirm">卸载并清理</string>
+    <string name="module_cleanup_skip">仅卸载</string>
     <string name="module_uninstall_confirm">确定要卸载模块 %s 吗？</string>
     <string name="metamodule_uninstall_confirm">确定要卸载模块 %s 吗？此操作将影响所有模块，并且元模块提供的某些功能（如挂载）将不再工作</string>
     <string name="module_uninstall_success">%s 已卸载</string>

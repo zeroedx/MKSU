@@ -1,7 +1,7 @@
 #[allow(clippy::wildcard_imports)]
 use crate::utils::*;
 use crate::{
-    assets, defs, hot_install, ksucalls, metamodule,
+    assets, defs, hot_install, ksucalls, metamodule, module_cleanup,
     restorecon::{restore_syscon, setsyscon},
     sepolicy,
 };
@@ -431,6 +431,9 @@ pub fn prune_modules() -> Result<()> {
         // Execute metamodule's metauninstall.sh first
         let module_id = module.file_name().and_then(|n| n.to_str()).unwrap_or("");
 
+        // Uninstall scripts may remove the module directory, including its marker.
+        let cleanup = module_cleanup::pending(module, module_id);
+
         // Check if this is a metamodule
         let is_metamodule =
             read_module_prop(module).is_ok_and(|props| metamodule::is_metamodule(&props));
@@ -450,6 +453,11 @@ pub fn prune_modules() -> Result<()> {
             && let Err(e) = exec_script(uninstaller, ScriptWait::Forever)
         {
             warn!("Failed to exec uninstaller: {e}");
+        }
+
+        // Recheck the selected paths after uninstall.sh has done its own cleanup.
+        if let Err(e) = module_cleanup::finish(module_id, &cleanup) {
+            warn!("Failed to clean leftovers for {module_id}: {e}");
         }
 
         // Clear module configs before removing module directory
@@ -658,20 +666,17 @@ pub fn handle_updated_modules() -> Result<()> {
         if let Some(name) = updated_module.file_name() {
             let module_dir = modules_root.join(name);
             let mut disabled = false;
-            let mut removed = false;
             if module_dir.exists() {
                 // If the old module is disabled, we need to also disable the new one
                 disabled = module_dir.join(defs::DISABLE_FILE_NAME).exists();
-                removed = module_dir.join(defs::REMOVE_FILE_NAME).exists();
+                if module_dir.join(defs::REMOVE_FILE_NAME).exists() {
+                    module_cleanup::transfer(&module_dir, updated_module)?;
+                    disabled = false;
+                }
                 remove_dir_all(&module_dir)?;
             }
             rename(updated_module, &module_dir)?;
-            if removed {
-                let path = module_dir.join(defs::REMOVE_FILE_NAME);
-                if let Err(e) = ensure_file_exists(&path) {
-                    warn!("Failed to create {}: {e}", path.display());
-                }
-            } else if disabled {
+            if disabled {
                 let path = module_dir.join(defs::DISABLE_FILE_NAME);
                 if let Err(e) = ensure_file_exists(&path) {
                     warn!("Failed to create {}: {e}", path.display());
@@ -870,6 +875,7 @@ pub fn undo_uninstall_module(id: &str) -> Result<()> {
     if remove_file.exists() {
         std::fs::remove_file(&remove_file)
             .with_context(|| format!("Failed to delete remove file for module '{id}'"))?;
+        module_cleanup::cancel(id);
         info!("Removed the remove mark for module {id}");
     }
 
@@ -880,15 +886,13 @@ pub fn undo_uninstall_module(id: &str) -> Result<()> {
     Ok(())
 }
 
-pub fn uninstall_module(id: &str) -> Result<()> {
+pub fn uninstall_module(id: &str, cleanup: &[String]) -> Result<()> {
     validate_module_id(id)?;
 
     let module_path = Path::new(defs::MODULE_DIR).join(id);
     ensure!(module_path.exists(), "Module {id} not found");
 
-    // Mark for removal
-    let remove_file = module_path.join(defs::REMOVE_FILE_NAME);
-    File::create(remove_file).with_context(|| "Failed to create remove file")?;
+    module_cleanup::mark(&module_path, id, cleanup)?;
 
     info!("Module {id} marked for removal");
 
