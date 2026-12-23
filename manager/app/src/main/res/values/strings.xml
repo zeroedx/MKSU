@@ -89,14 +89,6 @@
     <string name="reboot_download">Reboot to Download</string>
     <string name="reboot_edl">Reboot to EDL</string>
     <string name="about">About</string>
-    <string name="module_cleanup_scanning">Checking for matching files…</string>
-    <string name="module_cleanup_unavailable">Could not scan for leftovers. Standard uninstall is still available.</string>
-    <string name="module_cleanup_hint">All possible leftovers are selected by default. Uncheck anything unrelated. Restarting deletes selected files and entire folders. Undoing the uninstall cancels cleanup.</string>
-    <string name="module_cleanup_count">%1$d of %2$d selected</string>
-    <string name="module_cleanup_added">Created during installation or update</string>
-    <string name="module_cleanup_id_match">Matches module ID</string>
-    <string name="module_cleanup_confirm">Uninstall and clean</string>
-    <string name="module_cleanup_skip">Uninstall only</string>
     <string name="module_uninstall_confirm">Are you sure you want to uninstall module %s?</string>
     <string name="metamodule_uninstall_confirm">Are you sure you want to uninstall module %s? This action will affect all modules, and certain features provided by the metamodule (such as mounting) will no longer work.</string>
     <string name="module_uninstall_success">%s uninstalled</string>

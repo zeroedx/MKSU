@@ -304,6 +304,9 @@ enum Module {
         /// Explicitly selected tokens returned by cleanup-candidates
         #[arg(long)]
         cleanup: Vec<String>,
+        /// Clean verified leftovers without prompting in the manager
+        #[arg(long, conflicts_with = "cleanup")]
+        auto_cleanup: bool,
     },
 
     /// enable module <id>
@@ -524,7 +527,11 @@ pub fn run() -> Result<()> {
                 Module::Install { zip } => module::install_module(&zip),
                 Module::UndoUninstall { id } => module::undo_uninstall_module(&id),
                 Module::CleanupCandidates { id } => crate::module_cleanup::list(&id),
-                Module::Uninstall { id, cleanup } => module::uninstall_module(&id, &cleanup),
+                Module::Uninstall {
+                    id,
+                    cleanup,
+                    auto_cleanup,
+                } => module::uninstall_module(&id, &cleanup, auto_cleanup),
                 Module::Enable { id } => module::enable_module(&id),
                 Module::Disable { id } => module::disable_module(&id),
                 Module::Action { id } => module::run_action(&id),

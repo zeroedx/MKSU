@@ -893,13 +893,20 @@ pub fn undo_uninstall_module(id: &str) -> Result<()> {
     Ok(())
 }
 
-pub fn uninstall_module(id: &str, cleanup: &[String]) -> Result<()> {
+pub fn uninstall_module(id: &str, cleanup: &[String], auto_cleanup: bool) -> Result<()> {
     validate_module_id(id)?;
 
     let module_path = Path::new(defs::MODULE_DIR).join(id);
     ensure!(module_path.exists(), "Module {id} not found");
 
-    module_cleanup::mark(&module_path, id, cleanup)?;
+    if auto_cleanup {
+        if let Err(e) = module_cleanup::mark_automatic(&module_path, id) {
+            warn!("Skipping optional cleanup for {id}: {e:#}");
+            module_cleanup::mark(&module_path, id, &[])?;
+        }
+    } else {
+        module_cleanup::mark(&module_path, id, cleanup)?;
+    }
 
     info!("Module {id} marked for removal");
 

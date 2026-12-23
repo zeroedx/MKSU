@@ -1,5 +1,5 @@
 //! Optional cleanup for manual uninstalls. Names suggest candidates, never ownership.
-//! Only delete entries selected by the user and still matching the original snapshot.
+//! Revalidate automatic and explicit selections against the original snapshot.
 use crate::{defs, module::validate_module_id};
 use anyhow::{Result, ensure};
 use std::{
@@ -250,6 +250,60 @@ fn candidates(id: &str) -> Result<BTreeMap<String, PathBuf>> {
         found.insert(format!("{token}:install"), path);
     }
     Ok(found)
+}
+
+// A matching name alone may predate installation. An install-time addition
+// alone may be unrelated. Require both the recorded identity and a module link.
+fn automatic(
+    named: &BTreeMap<String, PathBuf>,
+    installed: BTreeMap<String, PathBuf>,
+    module: &Path,
+) -> Vec<String> {
+    let scripts: Vec<_> = [
+        "post-fs-data.sh",
+        "post-mount.sh",
+        "service.sh",
+        "boot-completed.sh",
+        "action.sh",
+        "uninstall.sh",
+        "emulated-soft-reboot.sh",
+    ]
+    .into_iter()
+    .filter_map(|file| read_small(&module.join(file), RECORD_LIMIT))
+    .collect();
+    installed
+        .into_iter()
+        .filter_map(|(token, path)| {
+            let name = path.to_str()?;
+            let referenced = scripts.iter().any(|script| {
+                script
+                    .lines()
+                    .filter(|line| !line.trim_start().starts_with('#'))
+                    .any(|line| {
+                        line.split([
+                            ' ', '\t', '\r', '"', '\'', '=', ';', '>', '<', '|', '(', ')',
+                        ])
+                        .any(|word| {
+                            word == name
+                                || word
+                                    .strip_prefix(name)
+                                    .is_some_and(|rest| rest.starts_with('/'))
+                        })
+                    })
+            });
+            (named.contains_key(&token) || referenced).then(|| format!("{token}:install"))
+        })
+        .collect()
+}
+
+pub fn mark_automatic(module: &Path, id: &str) -> Result<()> {
+    let adb = Path::new(defs::ADB_DIR);
+    let tmp = Path::new("/data/local/tmp");
+    let mounts = fs::read_to_string("/proc/self/mountinfo")?;
+    let named = scan(id, adb, tmp, &mounts)?;
+    let installed = tracked(&history_path(id), adb, tmp, &mounts);
+    let selected = automatic(&named, installed, module);
+    mark(module, id, &selected)
 }
 
 pub fn list(id: &str) -> Result<()> {
@@ -518,6 +572,41 @@ mod tests {
             tracked(&history, &adb, &root.join("tmp"), "1 0 0:1 / / rw"),
             BTreeMap::new()
         );
+        Ok(())
+    }
+    #[test]
+    fn automatic_cleanup_requires_install_history_and_module_evidence() -> Result<()> {
+        let temp = tempfile::tempdir()?;
+        let root = temp.path().canonicalize()?;
+        let adb = root.join("adb");
+        let scratch = root.join("tmp");
+        let history = root.join("config/history");
+        let module = root.join("module");
+        let mounts = "1 0 0:1 / / rw";
+        fs::create_dir(&adb)?;
+        fs::create_dir(&module)?;
+        fs::write(adb.join("demo.log"), "preexisting")?;
+        let before = inventory(&adb, &scratch)?;
+        for name in ["demo", "custom", "cust", "unrelated"] {
+            fs::create_dir(adb.join(name))?;
+        }
+        fs::write(
+            module.join("service.sh"),
+            format!(
+                "DATA={}/custom/cache\n# {}/unrelated",
+                adb.display(),
+                adb.display()
+            ),
+        )?;
+        record(&before, &history, &adb, &scratch, mounts)?;
+        let named = scan("demo", &adb, &scratch, mounts)?;
+        let installed = tracked(&history, &adb, &scratch, mounts);
+        let selected = automatic(&named, installed, &module);
+        assert_eq!(selected.len(), 2);
+        for name in ["demo", "custom"] {
+            let token = snapshot(&adb.join(name), mounts).unwrap();
+            assert!(selected.contains(&format!("{token}:install")));
+        }
         Ok(())
     }
 }

@@ -168,7 +168,17 @@ fun ModulePagerMiuix(
     val installPromptWithName = stringResource(R.string.module_install_prompt_with_name, "%s")
     val confirmDialog = rememberConfirmDialog(
         onConfirm = {
-            (confirmDialogState?.request as? ModuleConfirmRequest.Update)?.let(actions.onConfirmUpdate)
+            when (val request = confirmDialogState?.request) {
+                is ModuleConfirmRequest.Uninstall -> {
+                    actions.onUninstallModule(request.module)
+                }
+
+                is ModuleConfirmRequest.Update -> {
+                    actions.onConfirmUpdate(request)
+                }
+
+                null -> Unit
+            }
         },
         onDismiss = actions.onDismissConfirmRequest,
     )
@@ -184,17 +194,8 @@ fun ModulePagerMiuix(
         shortcutState.updateIconUri(uri?.toString())
     }
 
-    val uninstall = confirmDialogState?.request as? ModuleConfirmRequest.Uninstall
-    if (uninstall != null && confirmDialogState != null) {
-        ModuleUninstallDialog(
-            moduleId = uninstall.module.id,
-            state = confirmDialogState,
-            onDismiss = actions.onDismissConfirmRequest,
-            onConfirm = { actions.onUninstallModule(uninstall.module, it) },
-        )
-    }
     LaunchedEffect(confirmDialogState) {
-        confirmDialogState?.takeIf { it.request is ModuleConfirmRequest.Update }?.let {
+        confirmDialogState?.let {
             confirmDialog.showConfirm(
                 title = it.title,
                 content = it.content,
