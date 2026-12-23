@@ -10,44 +10,50 @@ class ModuleSortTest {
         updateJson = "", hasWebUi = false, hasActionScript = false,
         metamodule = false, actionIconPath = null, webUiIconPath = null,
     )
-    private val b = a.copy(id = "b", name = "alpha", hasActionScript = true)
-    private val c = a.copy(id = "c", name = "Beta", enabled = true, hasWebUi = true)
-    private val modules = listOf(c, b, a)
-
-    private fun order(sort: ModuleSort) = modules.sortedWith(
-        sort.comparator(mapOf("a" to 5_000_000_000L, "b" to 30L, "c" to 30L))
-    ).joinToString("") { it.id }
+    private val alpha = a.copy(name = "alpha", enabled = true)
+    private val atlas = a.copy(id = "b", name = "Atlas", enabled = true, hasWebUi = true)
+    private val beta = atlas.copy(id = "c", name = "Beta", hasActionScript = true)
+    private val all = ModuleSort.entries.toSet()
 
     @Test
-    fun namesIgnoreCaseAndSizesUseLongWithIdTieBreak() {
-        assertEquals("bca", order(ModuleSort.NAME_ASC))
-        assertEquals("acb", order(ModuleSort.NAME_DESC))
-        assertEquals("bca", order(ModuleSort.SIZE_ASC))
-        assertEquals("abc", order(ModuleSort.SIZE_DESC))
-        assertEquals("abc", order(ModuleSort.ID))
+    fun namesAreAscendingByDefaultAndIdBreaksTies() {
+        val input = listOf(beta, atlas, alpha.copy(id = "d"), alpha)
+        assertEquals(listOf("a", "d", "b", "c"), input.sortedWith(ModuleSort.comparator(emptySet())).map { it.id })
     }
 
     @Test
-    fun prioritiesAreIndependent() {
-        assertEquals("bac", order(ModuleSort.ACTION))
-        assertEquals("cab", order(ModuleSort.WEB_UI))
-        assertEquals("cab", order(ModuleSort.ENABLED))
-        val webOnly = c.copy(enabled = false)
-        val enabledOnly = b.copy(enabled = true)
-        val pair = listOf(webOnly, enabledOnly)
-        assertEquals(webOnly, pair.sortedWith(ModuleSort.WEB_UI.comparator(emptyMap())).first())
-        assertEquals(enabledOnly, pair.sortedWith(ModuleSort.ENABLED.comparator(emptyMap())).first())
+    fun prioritiesNeverCrossInitials() {
+        val result = listOf(beta, alpha, atlas).sortedWith(ModuleSort.comparator(all))
+        assertEquals(listOf(atlas, alpha, beta), result)
     }
 
     @Test
-    fun switchingAndRestoringPreferences() {
-        assertEquals(ModuleSort.NAME_ASC, ModuleSort.fromStored(null, false, false))
-        assertEquals(ModuleSort.ENABLED, ModuleSort.fromStored(null, true, true))
-        assertEquals(ModuleSort.ACTION, ModuleSort.fromStored(null, false, true))
-        assertEquals(ModuleSort.SIZE_ASC, ModuleSort.ACTION.toggle(ModuleSort.SIZE_ASC))
-        for (sort in ModuleSort.entries) {
-            assertEquals(ModuleSort.ID, sort.toggle(sort))
-            assertEquals(sort, ModuleSort.fromStored(sort.name, true, true))
+    fun webUiThenActionThenEnabledThenName() {
+        val both = atlas.copy(id = "d", hasActionScript = true, enabled = false)
+        val action = alpha.copy(id = "e", hasActionScript = true, enabled = false)
+        val disabled = alpha.copy(id = "f", name = "Aardvark", enabled = false)
+        val input = listOf(disabled, alpha, atlas, action, both)
+        assertEquals(listOf(both, atlas, action, alpha, disabled), input.sortedWith(ModuleSort.comparator(all)))
+        assertEquals(action, listOf(atlas, action).sortedWith(ModuleSort.comparator(setOf(ModuleSort.ACTION))).first())
+    }
+
+    @Test
+    fun eachTogglePreservesOtherChoicesAndPersists() {
+        for (mask in 0..7) {
+            val choices = ModuleSort.entries.filterIndexed { index, _ -> mask and (1 shl index) != 0 }.toSet()
+            assertEquals(choices, ModuleSort.fromStored(choices.map { it.name }.toSet(), "ENABLED", true, true))
+            for (option in all) {
+                val changed = option.toggle(choices)
+                assertEquals(option !in choices, option in changed)
+                assertEquals(choices - option, changed - option)
+            }
         }
+    }
+
+    @Test
+    fun legacyPreferencesMigrate() {
+        assertEquals(emptySet<ModuleSort>(), ModuleSort.fromStored(null, "SIZE_DESC", false, false))
+        assertEquals(setOf(ModuleSort.WEB_UI), ModuleSort.fromStored(null, "WEB_UI", false, false))
+        assertEquals(setOf(ModuleSort.ENABLED, ModuleSort.ACTION), ModuleSort.fromStored(null, null, true, true))
     }
 }

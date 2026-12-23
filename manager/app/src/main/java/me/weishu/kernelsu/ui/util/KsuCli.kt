@@ -227,24 +227,6 @@ fun listModules(requireSuccess: Boolean = false): String {
     return if (requireSuccess) output else output.ifBlank { "[]" }
 }
 
-// One shell job per batch. Count hard links per argument as in separate du calls.
-internal fun readModuleSizes(ids: List<String>): Map<String, Long> {
-    val sizes = mutableMapOf<String, Long>()
-    for (batch in ids.filter(MODULE_ID_REGEX::matches).chunked(64)) {
-        val paths = batch.joinToString(" ") { "/data/adb/modules/$it".shellQuote() }
-        val lines = runCatching {
-            getRootShell().newJob().add("/data/adb/ksu/bin/busybox du -slb $paths 2>/dev/null")
-                .to(ArrayList<String>(), null).exec().out
-        }.getOrNull() ?: continue
-        for (line in lines) {
-            val bytes = line.substringBefore('\t').toLongOrNull() ?: continue
-            val id = line.substringAfterLast('/')
-            if (id in batch) sizes[id] = bytes
-        }
-    }
-    return sizes
-}
-
 fun getModuleCount(): Int {
     val result = listModules()
     runCatching {

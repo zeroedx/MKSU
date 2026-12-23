@@ -45,10 +45,6 @@
     <string name="module_empty">No module installed</string>
     <string name="module">Module</string>
     <string name="module_install_prompt_with_name">The following modules will be installed: %1$s</string>
-    <string name="module_sort_a_to_z">Name (A → Z)</string>
-    <string name="module_sort_z_to_a">Name (Z → A)</string>
-    <string name="module_size_low_to_high">Size (smallest first)</string>
-    <string name="module_size_high_to_low">Size (largest first)</string>
     <string name="module_sort_webui_first">WebUI first</string>
     <string name="module_sort_action_first">Action first</string>
     <string name="module_sort_enabled_first">Enabled first</string>

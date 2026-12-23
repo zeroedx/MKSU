@@ -17,7 +17,7 @@ interface SettingsRepository {
     var pageScale: Float
     var moduleDescriptionMaxLines: Int
     var enableWebDebugging: Boolean
-    var moduleSort: ModuleSort
+    var moduleSort: Set<ModuleSort>
     var predictiveBackAnimation: String
 
     /** Name of the [me.weishu.kernelsu.ui.screen.modulerepo.RepoSort] entry. */

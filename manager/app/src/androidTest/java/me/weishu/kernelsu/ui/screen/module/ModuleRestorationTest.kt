@@ -503,7 +503,7 @@ class ModuleRestorationTest {
                 repo = repo,
                 settingsRepo = object : SettingsRepository by SettingsRepositoryImpl() {
                     override var checkModuleUpdate = checkModuleUpdates
-                    override var moduleSort = if (sortEnabledFirst) ModuleSort.ENABLED else ModuleSort.NAME_ASC
+                    override var moduleSort = if (sortEnabledFirst) setOf(ModuleSort.ENABLED) else emptySet()
                 },
                 listDispatcher = listDispatcher,
                 elapsedRealtime = elapsedRealtime,

@@ -46,7 +46,6 @@ import me.weishu.kernelsu.ui.screen.module.ModuleEffect
 import me.weishu.kernelsu.ui.screen.module.ModuleUiState
 import me.weishu.kernelsu.ui.util.PinyinUtil
 import me.weishu.kernelsu.ui.util.hasMagisk
-import me.weishu.kernelsu.ui.util.readModuleSizes
 import me.weishu.kernelsu.ui.util.readBody
 import okhttp3.Request
 import kotlin.time.Duration.Companion.milliseconds
@@ -131,7 +130,7 @@ class ModuleViewModel(
     }
 
     fun toggleSort(sort: ModuleSort) {
-        settingsRepo.moduleSort = settingsRepo.moduleSort.toggle(sort)
+        settingsRepo.moduleSort = sort.toggle(settingsRepo.moduleSort)
         initializePreferences()
     }
 
@@ -205,7 +204,7 @@ class ModuleViewModel(
 
     private fun searchModules(modules: List<Module>, text: String, state: ModuleUiState): List<Module> {
         val matches = filterModules(modules, text)
-        return if (matches.size > 1) matches.sortedWith(state.sort.comparator(state.sizes)) else matches
+        return if (matches.size > 1) matches.sortedWith(ModuleSort.comparator(state.sort)) else matches
     }
 
     private suspend fun publishModuleList(
@@ -228,15 +227,10 @@ class ModuleViewModel(
 
         val newModules = modules ?: state.modules
         val searchText = appliedSearchText
-        val sizes = when {
-            !preferences.sort.bySize -> emptyMap()
-            modules == null && state.sort.bySize -> state.sizes
-            else -> withContext(Dispatchers.IO) { readModuleSizes(newModules.map { it.id }) }
-        }
-        val shouldSort = sortChanged || resort || state.moduleList.isEmpty() || sizes != state.sizes
+        val shouldSort = sortChanged || resort || state.moduleList.isEmpty()
         val (orderedModules, searchResults) = withContext(listDispatcher) {
             val ordered = if (shouldSort) {
-                newModules.sortedWith(preferences.sort.comparator(sizes))
+                newModules.sortedWith(ModuleSort.comparator(preferences.sort))
             } else {
                 preserveModuleOrder(state.moduleList, newModules)
             }
@@ -258,7 +252,6 @@ class ModuleViewModel(
                 moduleIcons = moduleIcons ?: it.moduleIcons,
                 checkModuleUpdate = preferences.checkModuleUpdate,
                 sort = preferences.sort,
-                sizes = sizes,
             )
             // Clearing the search while computing the list must leave the results empty.
             if (appliedSearchText == searchText) updated.withSearchResults(searchText, searchResults) else updated

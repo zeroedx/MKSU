@@ -90,14 +90,16 @@ class SettingsRepositoryImpl : SettingsRepository {
         get() = prefs.getBoolean("enable_web_debugging", false)
         set(value) = prefs.edit { putBoolean("enable_web_debugging", value) }
 
-    override var moduleSort: ModuleSort
+    override var moduleSort: Set<ModuleSort>
         get() = ModuleSort.fromStored(
+            prefs.getStringSet("module_priorities", null),
             prefs.getString("module_sort", null),
             prefs.getBoolean("module_sort_enabled_first", false),
             prefs.getBoolean("module_sort_action_first", false),
         )
         set(value) = prefs.edit {
-            putString("module_sort", value.name)
+            putStringSet("module_priorities", value.map { it.name }.toSet())
+            remove("module_sort")
             remove("module_sort_enabled_first")
             remove("module_sort_action_first")
         }
