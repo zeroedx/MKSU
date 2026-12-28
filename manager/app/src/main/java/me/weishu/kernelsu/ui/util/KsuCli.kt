@@ -46,7 +46,7 @@ private fun getKsuDaemonPath(): String {
 }
 
 // Single-quote a value for safe interpolation
-internal fun String.shellQuote(): String = "'" + replace("'", "'\\''") + "'"
+private fun String.shellQuote(): String = "'" + replace("'", "'\\''") + "'"
 
 data class FlashResult(val code: Int, val err: String, val showReboot: Boolean) {
     constructor(result: Shell.Result, showReboot: Boolean) : this(result.code, result.err.joinToString("\n"), showReboot)
@@ -246,7 +246,6 @@ fun toggleModule(id: String, enable: Boolean): Boolean {
         "module disable $id"
     }
     val result = execKsud(cmd, true)
-    if (result) recordModuleToggle(id, enable)
     Log.i(TAG, "$cmd result: $result")
     return result
 }
