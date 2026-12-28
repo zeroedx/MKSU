@@ -63,6 +63,11 @@ class WebViewInterface(
         postToMainThread { state.webView?.let(action) }
     }
 
+    // loadUrl("javascript:...") is subject to Chromium's URL length limit and URL-decodes the payload.
+    private fun evaluateJavascript(script: String) {
+        postToWebView { it.evaluateJavascript(script, null) }
+    }
+
     @JavascriptInterface
     fun exec(cmd: String): String {
         return withNewRootShell(true) { ShellUtils.fastCmd(this, cmd) }
@@ -105,12 +110,12 @@ class WebViewInterface(
         val stderr = result.err.joinToString(separator = "\n")
 
         val jsCode =
-            "javascript: (function() { try { ${callbackFunc}(${result.code}, ${
+            "(function() { try { ${callbackFunc}(${result.code}, ${
                 JSONObject.quote(
                     stdout
                 )
             }, ${JSONObject.quote(stderr)}); } catch(e) { console.error(e); } })();"
-        postToWebView { it.loadUrl(jsCode) }
+        evaluateJavascript(jsCode)
     }
 
     @JavascriptInterface
@@ -133,12 +138,12 @@ class WebViewInterface(
 
         val emitData = fun(name: String, data: String) {
             val jsCode =
-                "javascript: (function() { try { ${callbackFunc}.${name}.emit('data', ${
+                "(function() { try { ${callbackFunc}.${name}.emit('data', ${
                     JSONObject.quote(
                         data
                     )
                 }); } catch(e) { console.error('emitData', e); } })();"
-            postToWebView { it.loadUrl(jsCode) }
+            evaluateJavascript(jsCode)
         }
 
         val stdout = object : CallbackList<String>(UiThreadHandler::runAndWait) {
@@ -159,21 +164,22 @@ class WebViewInterface(
         }
 
         completableFuture.thenAccept { result ->
-            val emitExitCode =
-                $$"javascript: (function() { try { $${callbackFunc}.emit('exit', $${result.code}); } catch(e) { console.error(`emitExit error: ${e}`); } })();"
-            postToWebView { it.loadUrl(emitExitCode) }
-
             if (result.code != 0) {
                 val emitErrCode =
-                    "javascript: (function() { try { var err = new Error(); err.exitCode = ${result.code}; err.message = ${
+                    "(function() { try { var err = new Error(); err.exitCode = ${result.code}; err.message = ${
                         JSONObject.quote(
                             result.err.joinToString(
                                 "\n"
                             )
                         )
                     };${callbackFunc}.emit('error', err); } catch(e) { console.error('emitErr', e); } })();"
-                postToWebView { it.loadUrl(emitErrCode) }
+                evaluateJavascript(emitErrCode)
             }
+
+            // The WebUI library removes the callback on exit
+            val emitExitCode =
+                $$"(function() { try { $${callbackFunc}.emit('exit', $${result.code}); } catch(e) { console.error(`emitExit error: ${e}`); } })();"
+            evaluateJavascript(emitExitCode)
         }.whenComplete { _, _ ->
             try {
                 shell.close()
