@@ -383,6 +383,7 @@ fun MainScreen(
         if (isFullFeatured) {
             val state = moduleViewModel.uiState.value
             if (!state.hasLoaded && !state.isRefreshing) {
+                moduleViewModel.initializePreferences()
                 moduleViewModel.fetchModuleList()
             }
         }
